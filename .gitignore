@@ -1,0 +1,8 @@
+.godot/
+.DS_Store
+*.tmp
+*.log
+export.cfg
+export_presets.cfg
+*.apk
+*.aab

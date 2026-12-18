@@ -1,0 +1,56 @@
+[gd_scene format=3 uid="uid://cx2iaudhanrvj"]
+
+[ext_resource type="Script" uid="uid://0lkvn0sdro8p" path="res://scripts/main.gd" id="1"]
+[ext_resource type="Script" uid="uid://4kkj5n4j5n7j" path="res://scripts/touch_button.gd" id="2"]
+
+[node name="Main" type="Node2D" unique_id=1318628863]
+script = ExtResource("1")
+
+[node name="TouchControls" type="CanvasLayer" parent="." unique_id=1007289509]
+
+[node name="Left" type="Button" parent="TouchControls" unique_id=1596133511]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -94.0
+offset_right = 100.0
+offset_bottom = -20.0
+text = "◀"
+script = ExtResource("2")
+action = "move_left"
+
+[node name="Right" type="Button" parent="TouchControls" unique_id=1553464969]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 112.0
+offset_top = -94.0
+offset_right = 188.0
+offset_bottom = -20.0
+text = "▶"
+script = ExtResource("2")
+action = "move_right"
+
+[node name="Jump" type="Button" parent="TouchControls" unique_id=202820520]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -102.0
+offset_top = -94.0
+offset_right = -24.0
+offset_bottom = -16.0
+text = "▲"
+script = ExtResource("2")
+action = "jump"
+
+[node name="Message" type="Label" parent="TouchControls" unique_id=720403705]
+offset_left = 300.0
+offset_top = 18.0
+offset_right = 980.0
+offset_bottom = 58.0
+theme_override_font_sizes/font_size = 24
+text = "Reach the exit. Try the pothole!"
+horizontal_alignment = 1
