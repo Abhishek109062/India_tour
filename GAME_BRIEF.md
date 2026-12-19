@@ -16,7 +16,7 @@ Every level must remain solvable. Adaptation should create surprises that player
 
 ## Latest platform and technology direction
 
-The user specified mobile only, launching on Android first. The latest engine choice is **Godot 4 + GDScript**, with the Compatibility renderer. Earlier Flutter/Flame and Phaser/TypeScript suggestions in the transcript were superseded.
+The release targets are Android and iOS only, with Android first. Keyboard input is available for development in the Godot editor. The latest engine choice is **Godot 4 + GDScript**, with the Compatibility renderer. Earlier Flutter/Flame and Phaser/TypeScript suggestions in the transcript were superseded.
 
 | Area | Planned approach |
 |---|---|
@@ -30,7 +30,7 @@ The user specified mobile only, launching on Android first. The latest engine ch
 | Version control | Git; GitHub was proposed for hosting |
 | Android tools | Android SDK/Android Studio, ADB and Godot export templates |
 | Validation | Godot headless checks, emulator testing and physical-device playtesting |
-| Release | Android builds for testing, then a signed AAB for Google Play |
+| Release | Android and iOS. Start with Android device testing and a signed AAB for Google Play. |
 | Backend | None initially; offline gameplay |
 
 The user reported downloading Godot, Android Studio, Git and Codex. Installed versions, export templates and Android configuration were not verified in this import. Historical version-specific setup advice should be checked against the installed Godot version before use.
@@ -88,7 +88,7 @@ The proposed ten-level MVP includes Wake Up Before Mom, Escape the Flying Chappa
 4. Tune movement and test the gap, trap, respawn and exit in the editor.
 5. Implement persistent attempt memory, richer traps and dialogue.
 6. Complete one polished street level, then test readability, fairness and retry speed.
-7. Configure Android export with the installed SDK/JDK and validate an APK on a device.
+7. Configure Android and iOS exports and validate both on physical devices, starting with Android.
 8. Expand to the first ten levels after the core gameplay works well.
 9. Add final art, sound, menus, polish and release preparation.
 
