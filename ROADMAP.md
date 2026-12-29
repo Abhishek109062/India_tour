@@ -69,3 +69,23 @@ Each cycle runs research → plan → build → test → evaluate. Tick a box on
 - [x] Two new runners: the Director and the Hawaldar
 
 ### Phase 8 · Evaluate, fix, plan cycle 3
+- [x] Full suite green; daily courses clear with the film set in the rotation
+- [x] Fixed what testing exposed: a retake that ran the runner back through a closed clapboard, a clapboard that opened too briefly, and dance tiles drawn behind the floor
+- [x] Frame cost on desktop stays near 1.5 ms on the busiest new stages
+
+**What the evaluation found.** Bots prove every stage can be beaten. They cannot say whether a trap is funny, readable or fair on a phone. Forty stages now rest on that proof alone, so the next cycle starts with people, not more chapters.
+
+## Cycle 3 · Plan
+
+### Phase 9 · Watch people play (needs a phone and a few first-time players)
+- [ ] Export a test build and play Chapters 5–8 on a phone: frame pacing, thumb reach, music on a small speaker
+- [ ] Check the double swipe for kite, hat and CUT. It is the riskiest control in the game
+- [ ] Note where players quit, and which first misses get a laugh. Retune those first
+
+### Phase 10 · Bring the best ideas back to Chapters 1–4
+- [ ] Give each early chapter one stage that uses a later rig, such as the double in the office
+- [ ] Lend street, railway and wedding traps to the daily run
+
+### Phase 11 · Reasons to return
+- [ ] Streak rewards that change looks, never difficulty
+- [ ] A result card to share after the daily run
