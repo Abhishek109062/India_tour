@@ -19,6 +19,7 @@ config/icon="res://assets/ticket_icon.svg"
 [autoload]
 
 GameSound="*res://scripts/game_sound.gd"
+GameMusic="*res://scripts/game_music.gd"
 
 [display]
 

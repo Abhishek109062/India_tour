@@ -544,7 +544,7 @@ func _layout() -> Vector2:
 func _build_extras() -> void:
 	if street_number in [32, 40]:
 		copy_sprite = Sprite2D.new()
-		copy_sprite.texture = Player.SHEET
+		copy_sprite.texture = Cast.texture()
 		copy_sprite.region_enabled = true
 		copy_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		var bw := Shader.new()

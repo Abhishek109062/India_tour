@@ -9,6 +9,7 @@ const Logo = preload("res://scripts/title_art.gd")
 const SKY := preload("res://assets/environments/street/railway_sky.png")
 const INK := Color("#141c33")
 const GOLD := Color("#ffbd33")
+const Cast = preload("res://scripts/cast.gd")
 enum View { TITLE, INTRO, MAP }
 const Wedding = preload("res://scripts/wedding_art.gd")
 const Office = preload("res://scripts/office_art.gd")
@@ -112,7 +113,7 @@ func _ready() -> void:
 	shadow = FX.ground_shadow(self,60,10,0)
 	shadow.z_index = 0
 	hero = Sprite2D.new()
-	hero.texture = Player.SHEET
+	hero.texture = Cast.texture()
 	hero.region_enabled = true
 	hero.region_filter_clip_enabled = true
 	hero.scale = Vector2.ONE * 1.35
@@ -220,6 +221,7 @@ func _actors() -> void:
 	var pose := Rect2(75,76,94,144)
 	if running:
 		pose = Player.RUN[int(clock*12)%6] if lift < 5 else Rect2(546,292,122,129)
+	pose = Cast.frame(pose)
 	hero.region_rect = pose
 	hero.position = Vector2(roundf(x), 630 - pose.size.y * .675 - roundf(lift) + roundf(sin(clock*4)*2))
 	shadow.position = Vector2(x,630)

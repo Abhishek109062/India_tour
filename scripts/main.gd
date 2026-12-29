@@ -32,6 +32,9 @@ const EXIT_TEX = preload("res://assets/environments/street/props/exit_door.png")
 @onready var sound := get_node("/root/GameSound")
 const Chapters = preload("res://scripts/chapters.gd")
 const Front = preload("res://scripts/front.gd")
+const Cast = preload("res://scripts/cast.gd")
+const Extras = preload("res://scripts/extras.gd")
+var extras: Extras
 var browser: Front
 var repair_visual: RepairVisual
 var checkpoint := false
@@ -158,6 +161,8 @@ func _start_street(number: int, bonus_position := Vector2.ZERO) -> void:
 	_build_pause()
 	get_viewport().size_changed.connect(_fit_screen)
 	_fit_screen()
+	extras = Extras.new(self)
+	add_child(extras)
 
 var last_spawn: Vector2
 var notice: Control
@@ -186,6 +191,7 @@ func _tick_extras(delta: float) -> bool:
 		_notify_player("CHECKPOINT")
 	if punch.tick(player, delta):
 		_notify_player("TICKET PUNCHED!")
+	extras.tick(delta)
 	if prank:
 		var hint := prank.tick(player, delta)
 		if not hint.is_empty():
@@ -211,6 +217,13 @@ func _begin_retry() -> void:
 func _record_clear() -> void:
 	GameFX.play(self, "victory", -3 if street_number % Chapters.CHAPTER_SIZE == 0 else -7)
 	var key := str(street_number)
+	extras.celebrate()
+	if Chapters.ulta:
+		# A remix never touches the ordinary records.
+		records.set_value("ulta", key, mini(attempt, int(records.get_value("ulta", key, attempt))))
+		if save_records and records.save(Chapters.SAVE_PATH) != OK:
+			push_warning("Could not save street records.")
+		return
 	var best := int(records.get_value("best", key, attempt))
 	records.set_value("best", key, mini(attempt, best))
 	if punch.collected:
@@ -260,6 +273,7 @@ func _toggle_pause() -> void:
 
 func _open_browser(opening_chapter := -1) -> void:
 	pause_open = true
+	get_node("/root/GameMusic").duck(true)
 	player.set_physics_process(false)
 	$TouchControls.hide()
 	sound.stop_all()
@@ -273,6 +287,7 @@ func _open_browser(opening_chapter := -1) -> void:
 
 func _resume_game() -> void:
 	pause_open = false
+	get_node("/root/GameMusic").duck(false)
 	browser = null
 	$TouchControls.show()
 	player.set_physics_process(true)
@@ -632,6 +647,7 @@ func _start_death(helper: String, cause: String) -> void:
 	if player.dying:
 		return
 	pending_helper = helper
+	extras.remember_fall()
 	player.die(cause)
 
 func _complete_death() -> void:

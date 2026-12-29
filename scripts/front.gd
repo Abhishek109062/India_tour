@@ -4,13 +4,15 @@ extends CanvasLayer
 const Chapters = preload("res://scripts/chapters.gd")
 const FX = preload("res://scripts/game_fx.gd")
 const Art = preload("res://scripts/journey_art.gd")
+const Cast = preload("res://scripts/cast.gd")
 const INK := Color("#111b31")
 const PAPER := Color("#fff0c7")
 const GOLD := Color("#ffca42")
 const MINT := Color("#6ce6be")
 const TEAL := Color("#116c73")
 const SLATE := Color("#233453")
-enum Page { HOME, ROUTE, INTRO, PAUSE, TEST }
+enum Page { HOME, ROUTE, INTRO, PAUSE, TEST, CAST }
+const PINK := Color("#ff8fd0")
 signal resumed
 var level: Node
 var opening_chapter := -1
@@ -30,10 +32,14 @@ var leaving := false
 var from_route := false
 var dialogue: Label
 var speaker: Label
+var remix := false
+var pick := 0
 @onready var sound := get_node("/root/GameSound")
+@onready var music := get_node("/root/GameMusic")
 
 func _ready() -> void:
 	layer = 20
+	if not level: music.play("streets")
 	get_viewport().size_changed.connect(_layout)
 	get_tree().quit_on_go_back = false
 	if level:
@@ -163,6 +169,16 @@ func _sound_controls(compact: bool) -> void:
 	var x := 1076 if compact else 1001
 	sound_button = _button(screen,"Sound","",Rect2(x,30,170,60),_volume.bind(0),TEAL,19)
 	_sound_label()
+	if page == Page.ROUTE: return
+	var tune: Button
+	tune = _button(screen,"Music","",Rect2(37,30,170,60) if page == Page.PAUSE else Rect2(888,30,170,60),func():
+		music.toggle()
+		_tune_label(tune),TEAL,19)
+	_tune_label(tune)
+
+func _tune_label(tune: Button) -> void:
+	tune.text = "MUSIC   OFF" if music.muted else "MUSIC   ON"
+	_paint(tune, SLATE if music.muted else TEAL)
 
 func _sound_label() -> void:
 	sound_button.text = "SFX   OFF" if sound.muted else "SFX   %d%%" % sound.percent
@@ -182,12 +198,16 @@ func _home() -> void:
 	if records.has_section("best"):
 		title = "▶    PLAY AGAIN" if records.has_section_key("best",str(stage)) else "▶    CONTINUE"
 	primary = _button(screen,"Play",title,Rect2(157,415,412,87),_start,GOLD,32)
-	_button(screen,"Chapters","CHAPTERS",Rect2(157,519,412,78),_route.bind(stage),TEAL,27)
+	_button(screen,"Chapters","CHAPTERS",Rect2(157,519,198,78),_route.bind(stage),TEAL,23)
+	_button(screen,"Cast","CAST",Rect2(371,519,198,78),_cast,TEAL,23)
 
 func _start() -> void:
 	from_route = page == Page.ROUTE
-	if level and level.street_number == stage and not level.player.finished:
+	if level and level.street_number == stage and not level.player.finished and remix == Chapters.ulta:
 		_resume()
+		return
+	if remix:
+		_launch(stage)
 		return
 	if stage != Chapters.BOOK[chapter].first:
 		_launch(stage)
@@ -230,6 +250,7 @@ func _process(delta: float) -> void:
 func _launch(id: int) -> void:
 	if leaving: return
 	leaving = true
+	Chapters.ulta = remix
 	Chapters.play(self,id)
 
 func _panel(bounds: Rect2) -> Panel:
@@ -244,14 +265,16 @@ func _panel(bounds: Rect2) -> Panel:
 func _route(id: int) -> void:
 	chapter = Chapters.chapter(id)
 	_page(Page.ROUTE)
-	shade = _rect(screen,Rect2(),Color("#17173930"))
+	if not _remixable(): remix = false
+	shade = _rect(screen,Rect2(),Color("#50104860" if remix else "#17173930"))
 	_layout()
 	_button(screen,"Back","←  BACK",Rect2(37,30,163,63),_back)
 	_sound_controls(true)
 	var heading := _panel(Rect2(265,29,750,145))
 	_label(heading,"CHAPTER   %02d   /   %02d" % [chapter+1,Chapters.BOOK.size()],Rect2(0,10,750,31),19,GOLD)
 	_label(heading,Chapters.BOOK[chapter].title.to_upper(),Rect2(0,36,750,61),36)
-	var progress := "%d / 10   CLEARED       •       %d / 10   TICKETS" % [Chapters.count(records,"best",chapter),Chapters.count(records,"tickets",chapter)]
+	var progress := "%d / 10   CLEARED       •       %d / 10   TICKETS       •       %d / 10   CHAI" % [Chapters.count(records,"best",chapter),Chapters.count(records,"tickets",chapter),Chapters.count(records,"chai",chapter)]
+	if remix: progress = "ULTA MODE       •       %d / 10   CLEARED" % Chapters.count(records,"ulta",chapter)
 	_label(heading,progress,Rect2(0,95,750,37),19,MINT)
 	_button(screen,"PrevChapter","◀",Rect2(280,66,67,68),_cycle.bind(-1),TEAL,25)
 	_button(screen,"NextChapter","▶",Rect2(933,66,67,68),_cycle.bind(1),TEAL,25)
@@ -269,10 +292,23 @@ func _route(id: int) -> void:
 		stops.append(stop)
 		if records.has_section_key("tickets",str(n)):
 			var punch := preload("res://scripts/ticket_punch.gd").new()
-			punch.position = Vector2(x,396)
-			punch.scale = Vector2.ONE * .65
+			punch.position = Vector2(x,391)
+			punch.scale = Vector2.ONE * .55
 			screen.add_child(punch)
+		var medals := Chapters.medals(records,n)
+		for i in 4:
+			_rect(screen,Rect2(x-33+i*17,413,14,14),INK)
+			_rect(screen,Rect2(x-30+i*17,416,8,8),[GOLD,Color("#e08a4f"),MINT,Color("#7cc6ff")][i] if medals[i] else Color("#46536e"))
+	if _remixable():
+		var flip := _button(screen,"Ulta","ULTA   ON" if remix else "ULTA   OFF",Rect2(1048,104,195,56),func():
+			remix = not remix
+			_route(stage),PINK if remix else SLATE,19)
+		flip.tooltip_text = "Every trap already knows you."
 	_select(id)
+
+## A finished chapter can be replayed with every trap in its second form.
+func _remixable() -> bool:
+	return Chapters.count(records,"best",chapter) == Chapters.CHAPTER_SIZE
 
 func _cycle(step: int) -> void:
 	var next := posmod(chapter + step, Chapters.BOOK.size())
@@ -293,9 +329,9 @@ func _select(id: int) -> void:
 		var fill := MINT if records.has_section_key("best",str(n)) else SLATE
 		_paint(stops[index], GOLD if n == stage else fill, true)
 	var runner := Sprite2D.new()
-	runner.texture = preload("res://assets/references/generated-street-spritesheet.png")
+	runner.texture = Cast.texture()
 	runner.region_enabled = true
-	runner.region_rect = Rect2(75,76,94,144)
+	runner.region_rect = Cast.frame(Rect2(75,76,94,144))
 	runner.scale = Vector2.ONE * .63
 	runner.position = Vector2(105 + (stage-Chapters.BOOK[chapter].first)*119,237)
 	runner.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -317,14 +353,28 @@ func _select(id: int) -> void:
 	if records.has_section_key("best",str(stage)):
 		var attempts := int(records.get_value("best",str(stage)))
 		best = "BEST   %d %s" % [attempts,"TRY" if attempts == 1 else "TRIES"]
-	_label(stub,best,Rect2(900,463,300,42),21,INK)
-	_label(stub,"TICKET   PUNCHED" if records.has_section_key("tickets",str(stage)) else "TICKET   —",Rect2(900,504,300,36),19,TEAL)
+	if records.has_section_key("time",str(stage)):
+		best += "    %s" % preload("res://scripts/clear_banner.gd").clock(float(records.get_value("time",str(stage))))
+	if remix:
+		best = "ULTA    —"
+		if records.has_section_key("ulta",str(stage)): best = "ULTA    %d TRIES" % int(records.get_value("ulta",str(stage)))
+	_label(stub,best,Rect2(900,455,300,36),20,INK)
+	var medals := Chapters.medals(records,stage)
+	for i in 4:
+		var at := Vector2(912 + (i%2)*146, 492 + (i/2)*29)
+		_rect(stub,Rect2(at,Vector2(18,18)),INK)
+		_rect(stub,Rect2(at + Vector2(3,3),Vector2(12,12)),[Color("#ffb638"),Color("#c9693f"),Color("#2aa583"),Color("#3f8fd6")][i] if medals[i] else Color("#d8c8a0"))
+		var title: String = Chapters.MEDALS[i]
+		if i == 3: title += " %ds" % int(Chapters.PAR.get(stage,0))
+		_label(stub,title,Rect2(at + Vector2(25,-4),Vector2(118,26)),15,INK if medals[i] else Color("#8b7a5c"),true)
 	var text := "REPLAY" if records.has_section_key("best",str(stage)) else "PLAY"
-	if level and level.street_number == stage and not level.player.finished: text = "RESUME"
+	if remix: text = "ULTA"
+	if level and level.street_number == stage and not level.player.finished and remix == Chapters.ulta: text = "RESUME"
 	primary = _button(stub,"Board",text + "    ▶",Rect2(920,557,260,77),_start,GOLD,26)
 
 func _pause() -> void:
 	stage = level.street_number
+	remix = Chapters.ulta
 	chapter = Chapters.chapter(stage)
 	_page(Page.PAUSE)
 	_sound_controls(false)
@@ -344,6 +394,52 @@ func _pause() -> void:
 		_button(panel,"Tests","TEST STAGES",Rect2(451,399,377,68),_tests.bind(chapter),SLATE,19)
 	else:
 		_button(panel,"Restart","RESTART STAGE",Rect2(451,399,377,68),_launch.bind(stage))
+
+func _cast(index := -1) -> void:
+	if index < 0:
+		index = 0
+		for i in Cast.LIST.size():
+			if Cast.LIST[i].id == Cast.chosen(): index = i
+	pick = index
+	_page(Page.CAST)
+	shade.color = Color("#132038")
+	_button(screen,"Back","←  BACK",Rect2(37,30,163,63),_back)
+	var owned := Chapters.total(records,"tickets")
+	_label(screen,"WHO IS RUNNING LATE TODAY?",Rect2(230,22,820,50),30,GOLD)
+	_label(screen,"%d GOLD TICKETS BANKED" % owned,Rect2(230,66,820,32),19,MINT)
+	for i in Cast.LIST.size():
+		var who: Dictionary = Cast.LIST[i]
+		var open := Cast.unlocked(who,records)
+		var at := Vector2(65 + (i%5)*234, 118 + (i/5)*218)
+		var card := _button(screen,"Who%d" % i,"",Rect2(at,Vector2(214,202)),_cast.bind(i),TEAL if i == index else (SLATE if open else Color("#4a5f8c")))
+		_face(card,who.id,Vector2(107,88),.92,open)
+		var tag: String = who.name if open else ("%d / %d TICKETS" % [owned,who.need] if who.need >= 0 else "ULTA CHAPTER")
+		_label(card,tag,Rect2(0,161,214,32),18,PAPER if open else GOLD)
+		if who.id == Cast.chosen(): _rect(card,Rect2(12,12,18,18),MINT)
+	var chosen: Dictionary = Cast.LIST[index]
+	var ready := Cast.unlocked(chosen,records)
+	var foot := _panel(Rect2(65,566,1150,122))
+	_label(foot,chosen.name if ready else "? ? ?",Rect2(32,14,720,46),32,GOLD,true)
+	_label(foot,chosen.line,Rect2(32,60,780,40),22,PAPER,true)
+	var title := "RUNNING" if chosen.id == Cast.chosen() else "PICK   ▶"
+	if ready: primary = _button(foot,"Pick",title,Rect2(868,24,250,72),_wear,GOLD,26)
+	else: _label(foot,"%d MORE TICKETS" % (chosen.need-owned) if chosen.need >= 0 else "LOCKED",Rect2(820,24,310,72),24,MINT)
+
+func _wear() -> void:
+	Cast.choose(Cast.LIST[pick].id)
+	FX.play(self,"checkpoint",-8)
+	_home()
+
+func _face(host: Node, id: String, at: Vector2, size: float, open: bool) -> void:
+	var body := Sprite2D.new()
+	body.texture = Cast.texture(id)
+	body.region_enabled = true
+	body.region_rect = Cast.frame(Rect2(75,76,94,144),id)
+	body.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	body.scale = Vector2.ONE * size
+	body.position = at - Vector2(0,12.0*size if body.region_rect.size.y > 144 else 0.0)
+	if not open: body.modulate = Color("#0b1222")
+	host.add_child(body)
 
 func _tests(index: int) -> void:
 	chapter = index
@@ -374,6 +470,7 @@ func _back() -> void:
 			else: _home()
 		Page.PAUSE: _resume()
 		Page.TEST: _pause()
+		Page.CAST: _home()
 		Page.INTRO:
 			if from_route or level: _route(stage)
 			else: _home()
@@ -396,6 +493,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if page == Page.ROUTE:
 			var first: int = Chapters.BOOK[chapter].first
 			_select(first + posmod(stage-first+direction,Chapters.CHAPTER_SIZE))
+		elif page == Page.CAST: _cast(posmod(pick+direction,Cast.LIST.size()))
 		elif page == Page.HOME: _route(stage)
 		else: return
 	else:

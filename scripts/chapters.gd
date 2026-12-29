@@ -4,27 +4,37 @@ const SAVE_PATH := "user://street_records.cfg"
 const HOME := "res://scenes/front.tscn"
 const BOOK := [
 	{"title":"The Forgotten Ticket", "short":"STREETS", "first":1,
-	"scene":"res://scenes/street_%02d.tscn", "night":false, "floor_sound":"walk",
+	"scene":"res://scenes/street_%02d.tscn", "night":false, "floor_sound":"walk", "music":"streets",
 	"intro":[["DIDI", "Arre! I left my ticket at the chai stall!", "checkpoint"],
 		["YOU", "Found it! Central Station, right?", "ticket"],
 		["DIDI", "Haan! The train leaves in ten minutes!", "auto_horn"]]},
 	{"title":"Last Local", "short":"RAILWAY", "first":11,
-	"scene":"res://scenes/rail_%02d.tscn", "night":true, "floor_sound":"metal",
+	"scene":"res://scenes/rail_%02d.tscn", "night":true, "floor_sound":"metal", "music":"railway",
 	"intro":[["DIDI", "Made it! Thanks, chhotu. How are you getting home?", "station_chime"],
 		["YOU", "Easy. I’ll take the local.", "tap"],
 		["ANNOUNCEMENT", "Last train of the night. Now boarding.", "tt_whistle"]]},
 	{"title":"Joota Chupai", "short":"WEDDING", "first":21,
-	"scene":"res://scenes/wedding_%02d.tscn", "night":true, "floor_sound":"wood", "wedding":true,
+	"scene":"res://scenes/wedding_%02d.tscn", "night":true, "floor_sound":"wood", "wedding":true, "music":"wedding",
 	"intro":[["MAA", "Off the last local? Come to your cousin’s wedding!","phatak_ding"],
 		["COUSIN", "We hid the groom’s shoes. I only remember one spot.","dhol"],
 		["YOU", "Both shoes before the family photo? Bas, coming!","ticket"]]},
 	{"title":"Lunch Break", "short":"OFFICE", "first":31,
-	"scene":"res://scenes/office_%02d.tscn", "night":false, "floor_sound":"walk", "office":true,
+	"scene":"res://scenes/office_%02d.tscn", "night":false, "floor_sound":"walk", "office":true, "music":"office",
 	"intro":[["DIDI", "Arre chhotu! One stamp before 2 PM lunch!","station_chime"],
 		["YOU", "One stamp? Easy. Back in five!","tap"],
 		["CLERK", "Form filled? Go to Counter 4. Maybe.","slap_thud"]]},
 ]
 const CHAPTER_SIZE := 10
+## Set by the chapter map. Stage scenes read it when they start.
+static var ulta := false
+# Total seconds for the FAST medal, deaths included. Each is the route bot's
+# clean time plus roughly a third.
+const PAR := {
+	1: 8.0, 2: 10.0, 3: 20.0, 4: 24.0, 5: 23.0, 6: 37.0, 7: 21.0, 8: 23.0, 9: 26.0, 10: 33.0,
+	11: 12.0, 12: 15.0, 13: 15.0, 14: 15.0, 15: 21.0, 16: 15.0, 17: 16.0, 18: 21.0, 19: 33.0, 20: 19.0,
+	21: 25.0, 22: 28.0, 23: 30.0, 24: 37.0, 25: 31.0, 26: 35.0, 27: 41.0, 28: 39.0, 29: 47.0, 30: 63.0,
+	31: 24.0, 32: 19.0, 33: 24.0, 34: 30.0, 35: 30.0, 36: 43.0, 37: 36.0, 38: 35.0, 39: 56.0, 40: 74.0,
+}
 const STORY_LINES := {
 	1: ["HOME LANE", "Didi left her train ticket! Reach Central Station."],
 	2: ["BUS STOP", "Bus cancelled again. Guess we're walking..."],
@@ -87,6 +97,16 @@ static func play(host: Node, stage: int) -> void:
 		push_error("Missing stage %d" % stage)
 		return
 	host.get_tree().change_scene_to_file.call_deferred(scene)
+
+static func total(records: ConfigFile, section: String) -> int:
+	return records.get_section_keys(section).size() if records.has_section(section) else 0
+
+const MEDALS := ["TICKET", "CHAI", "FIRST TRY", "FAST"]
+static func medals(records: ConfigFile, stage: int) -> Array[bool]:
+	var id := str(stage)
+	return [records.has_section_key("tickets", id), records.has_section_key("chai", id),
+		int(records.get_value("best", id, 99)) == 1,
+		float(records.get_value("time", id, 9999.0)) <= PAR.get(stage, 0.0)]
 
 static func count(records: ConfigFile, section: String, index: int) -> int:
 	var total := 0

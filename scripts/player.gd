@@ -35,6 +35,8 @@ var edge_grace := 0.0
 var jump_buffer := 0.0
 const TouchControls = preload("res://scripts/touch_controls.gd")
 var controls: TouchControls
+const Cast = preload("res://scripts/cast.gd")
+var dust := Color("#e8dfd0")
 var floor_sound := "walk"
 var skidding := false
 var step_delay := 0.0
@@ -49,16 +51,17 @@ func _ready() -> void:
 	hitbox.shape = bounds
 	hitbox.position.y = -38
 	add_child(hitbox)
-	sprite.texture = SHEET
+	sprite.texture = Cast.texture()
+	dust = Color(Cast.info().dust)
 	sprite.region_enabled = true
 	sprite.region_filter_clip_enabled = true
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	sprite.scale = Vector2.ONE * 0.6
 	shadow = GameFX.ground_shadow(self, 19.0, 5.5, -1.0)
 	add_child(sprite)
-	death_label.text = "OUCH!"
-	death_label.position = Vector2(-52, -137)
-	death_label.size.x = 104
+	death_label.text = Cast.info().cry
+	death_label.position = Vector2(-110, -137)
+	death_label.size.x = 220
 	death_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	death_label.add_theme_font_size_override("font_size", 28)
 	death_label.add_theme_color_override("font_color", Color("#f7c248"))
@@ -69,6 +72,7 @@ func _ready() -> void:
 	_idle()
 
 func _pose(region: Rect2, lift := 0.0) -> void:
+	region = Cast.frame(region)
 	sprite.region_rect = region
 	sprite.position.y = -region.size.y * 0.3 - lift
 
@@ -132,6 +136,9 @@ func wants_jump() -> bool:
 func _physics_process(delta: float) -> void:
 	if dying:
 		death_time -= delta
+		# An impatient jump cuts the animation short.
+		if death_time < 0.45 and wants_jump():
+			death_time = 0.0
 		var progress := 1.0 - maxf(0.0, death_time) / 0.65
 		sprite.rotation = progress * 0.65
 		sprite.scale = Vector2.ONE * (0.6 - progress * 0.2)
@@ -173,7 +180,7 @@ func _physics_process(delta: float) -> void:
 		velocity.y = -470
 		squash = Vector2(0.86, 1.16)
 		GameFX.play(self, "leap", -8)
-		GameFX.burst_dust(get_parent(), position, Color("#e8dfd0"), 5, z_index - 1)
+		GameFX.burst_dust(get_parent(), position, dust, 5, z_index - 1)
 		jumped.emit()
 	var impact_speed := velocity.y
 	step_delay = maxf(0, step_delay - delta)
@@ -192,7 +199,7 @@ func _physics_process(delta: float) -> void:
 		elif impact_speed > 100 and absf(velocity.x) > 0 and step_delay <= 0:
 			_footstep(-10)
 		squash = Vector2(1.16, 0.86)
-		GameFX.burst_dust(get_parent(), position, Color("#dfd6c7"), 5, z_index - 1)
+		GameFX.burst_dust(get_parent(), position, dust.darkened(.05), 5, z_index - 1)
 	was_on_floor = grounded
 	squash = squash.lerp(Vector2.ONE, minf(1.0, delta * 14.0))
 	sprite.scale = Vector2(0.6 * squash.x, 0.6 * squash.y)

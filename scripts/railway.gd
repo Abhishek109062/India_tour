@@ -268,7 +268,7 @@ func _shadow_seat() -> void:
 
 func _make_echo() -> void:
 	echo = Sprite2D.new()
-	echo.texture = Player.SHEET
+	echo.texture = Cast.texture()
 	echo.region_enabled = true
 	echo.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	echo.modulate = Color("#ff487ccc")

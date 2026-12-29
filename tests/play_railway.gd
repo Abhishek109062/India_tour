@@ -140,19 +140,7 @@ func _fail(reason: String) -> bool:
 # Exercise all retry patterns together. Real misses and checkpoint retries
 # are covered separately by check_railway_traps.gd.
 func _prime_rematch() -> void:
-	var keys := ["lift", "shadow_150", "shadow_1240", "shadow_1300", "shadow_2740"]
-	for gap in level.crossings:
-		keys.append(gap.key)
-	var groups := {"fan":level.fans, "car":level.trolleys, "scan":level.scanners, "bag":level.bags}
-	for family in groups:
-		var nodes: Array = groups[family]
-		for i in nodes.size():
-			keys.append("%s_%d" % [family,i])
-	for key in keys:
-		var marker := Node2D.new()
-		level.add_child(marker)
-		level.retry_clues[key] = marker
-	level._retry()
+	preload("res://scripts/ulta.gd").prime(level)
 
 func _drain() -> void:
 	root.get_node("GameSound").stop_all()

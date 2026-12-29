@@ -43,6 +43,22 @@ const SFX := {
 	"ticket": preload("res://assets/sounds/ticket.wav"),
 	"wood_a": preload("res://assets/sounds/wood_a.wav"),
 	"wood_b": preload("res://assets/sounds/wood_b.wav"),
+	"kite_open": preload("res://assets/sounds/kite_open.wav"),
+	"gust": preload("res://assets/sounds/gust.wav"),
+	"papad": preload("res://assets/sounds/papad.wav"),
+	"cooker": preload("res://assets/sounds/cooker.wav"),
+	"monkey": preload("res://assets/sounds/monkey.wav"),
+	"thunder": preload("res://assets/sounds/thunder.wav"),
+	"splash": preload("res://assets/sounds/splash.wav"),
+	"paddle": preload("res://assets/sounds/paddle.wav"),
+	"flip": preload("res://assets/sounds/flip.wav"),
+	"pop": preload("res://assets/sounds/pop.wav"),
+	"slurp": preload("res://assets/sounds/slurp.wav"),
+	"bark": preload("res://assets/sounds/bark.wav"),
+	"flutter": preload("res://assets/sounds/flutter.wav"),
+	"medal": preload("res://assets/sounds/medal.wav"),
+	"wah": preload("res://assets/sounds/wah.wav"),
+	"drip": preload("res://assets/sounds/drip.wav"),
 }
 
 const ROAST_PREFIX := [

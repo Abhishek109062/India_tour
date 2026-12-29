@@ -1126,7 +1126,7 @@ func _build_tricks() -> void:
 			_rule("charge",1480,584,"Arch attacked!",true)
 		22:
 			negative = Sprite2D.new()
-			negative.texture = Player.SHEET
+			negative.texture = Cast.texture()
 			negative.region_enabled = true
 			negative.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			negative.modulate = Color(1.4,.38,.75,.84)

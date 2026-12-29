@@ -145,47 +145,9 @@ func _fail(reason: String) -> bool:
 	quit(1)
 	return false
 
-# Seed memory in this test only. check_street_tricks exercises actual deaths.
+# Ulta mode uses the same call. check_street_tricks exercises actual deaths.
 func _prime_rematch() -> void:
-	var keys := {
-		2: ["prank","auto"], 3: ["prank","driver"], 4: ["prank","driver"],
-		5: ["prank","shutter","shutter_2"],
-		6: ["cart","taxi","sign","shutter_0","shutter_1"],
-		7: ["traffic","uturn"], 8: ["spill","wire","cow"],
-		9: ["prank","tt","gate_0","gate_1"], 10: ["prank","traffic","tt","uturn"]
-	}
-	for key in keys.get(street, []):
-		n.retry_clues[key] = Node2D.new()
-		n.add_child(n.retry_clues[key])
-	match street:
-		1,2,3,4:
-			for pit in n.traps:
-				pit.failed = true
-				if pit.bridge: continue
-				n.player.position.x = pit.left - 62
-				n.player.velocity.x = 300
-				n._on_player_jump_adaptive()
-		5:
-			n.hole_locked = true
-			n.hole_target_left = 1090
-			n.toll_seen = true
-		7:
-			n.beam_failed = true
-			n.signal_auto_failed = true
-			n.slab_failed = true
-			n.hatch_failed = true
-		8:
-			n.shortcut_failed = true
-			n.pit_failed = true
-			n.final_pit_failed = true
-		9:
-			n.pf2_failed = true
-			n.tile_b_failed = true
-		10:
-			n.beam_seen = true
-			n.real_pit_failed = true
-			n.carpet_failed = true
-	n._retry()
+	preload("res://scripts/ulta.gd").prime(n)
 
 func _drain_audio() -> void:
 	for i in 10:
