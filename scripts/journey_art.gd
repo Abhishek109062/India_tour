@@ -23,6 +23,8 @@ const THEMES := {
 		"props":[["tank_tower",150,1.5],["antenna",330,1.3],["dish",1130,1.35],["saree_pink",690,1.0]]},
 	"baarish": {"ground":"wall_a", "toy":"tiffin", "elder":"nani",
 		"props":[["stall",170,1.5],["lamp",350,1.3],["sign",1100,1.3],["taxi",690,1.1]]},
+	"mela": {"ground":"wall_a", "toy":"topi", "elder":"superstar",
+		"props":[["wheel",180,1.9],["stall_a",690,1.3],["bulbs",380,1.4],["stall_b",1130,1.5]]},
 }
 var juttis: Node2D
 var stamp_prop: Node2D

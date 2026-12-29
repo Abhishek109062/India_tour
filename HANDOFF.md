@@ -2,7 +2,7 @@
 
 Updated 29 December 2026 · Godot 4.8 · GDScript · Android first
 
-**Six playable stories, 60 stages, 60 optional tickets in source.** Each story has ten stages. [Joota Chupai](WEDDING.md) follows Last Local, [Lunch Break](OFFICE.md) follows Joota Chupai, [Kati Patang](PATANG.md) follows Lunch Break, and [Baarish](BAARISH.md) follows Kati Patang. Chapters from 41 on are built with the [stage kit](STAGE_KIT.md). See the [roadmap](ROADMAP.md) for research, plans and progress.
+**Seven playable stories, 70 stages, 70 optional tickets in source.** Each story has ten stages. [Joota Chupai](WEDDING.md) follows Last Local, [Lunch Break](OFFICE.md) follows Joota Chupai, [Kati Patang](PATANG.md) follows Lunch Break, [Baarish](BAARISH.md) follows Kati Patang, and [Mela](MELA.md) follows Baarish. Chapters from 41 on are built with the [stage kit](STAGE_KIT.md). See the [roadmap](ROADMAP.md) for research, plans and progress.
 
 [Signed Android release APK · 0.1.1](builds/india-hard-mode-0.1.1-release.apk) · [Street guide](STREET_STORY.md) · [Railway guide and screenshots](RAILWAY.md) · [Original visual reference](assets/references/gameplay-concept.png)
 
@@ -99,7 +99,7 @@ Generated art comes from `tools/art/*.py`, so it can be rebuilt or extended.
 
 ## Verification and build
 
-**Kati Patang, Baarish and the replay systems (29 December 2026).** On Windows with Godot 4.8, all suites passed headless: the earlier chapters' checks and routes, `check_extras.gd`, `check_kit.gd`, and `play_kit.gd` fresh, changed, ticket-seeking and with simulated touches. Title, map, intro, wardrobe and samples of every chapter were rendered on desktop at 1386 × 640. Music was checked by measurement only (level, peaks, loop seam); nobody has listened to it yet. No Android build or physical-phone check.
+**Kati Patang, Baarish, Mela and the replay systems (29 December 2026).** On Windows with Godot 4.8, all suites passed headless: the earlier chapters' checks and routes, `check_extras.gd`, `check_kit.gd`, and `play_kit.gd` fresh, changed, ticket-seeking and with simulated touches. Title, map, intro, wardrobe and samples of every chapter were rendered on desktop at 1386 × 640. Music was checked by measurement only (level, peaks, loop seam); nobody has listened to it yet. No Android build or physical-phone check.
 
 **Chapter 4 escalating trap & puzzle overhaul (Stages 31–40).** Every stage now pairs a unique unlock-the-gate mystery with a **strictly escalating roster of live tactile traps (`3 → 4 → 5 → 6 → 7 → 8 → 9 → 10 → 11 → 13`, 76 live encounters)** and expanding room lengths (`4,720 px → 9,900 px`), built via reusable builders in `scripts/office.gd` and detailed props in `scripts/office_trap.gd` (`trap_tile`, `staple_trap`, `fan_drop`, `press`, `chair`, `fake_ticket`+cabinet, `sarcasm_brick`, `file_topple`, `decoy_cp`, `type_zap`, `poison_chai`, `door_wheels`). Headless Godot 4.8 passed `check_office.gd` (0 failures), `play_office.gd` fresh (`9/10`), `--rematch` (`9/10`), `--gestures` at `1386×640` (**`10/10`**), `--gestures --rematch` (`9/10`), and 759 cross-chapter regression assertions plus `play_wedding.gd` (`30 → 31` handoff). Rendered `1386×640` screenshots verified Stages 31–32 and 34–40. No new Android APK or physical-phone check (APK `0.1.1` still contains Stages `01–20`).
 
@@ -160,6 +160,8 @@ The local Android preset can export a separate test build while preserving the c
 "$GODOT" --headless --export-debug Android builds/india-hard-mode-next-debug.apk
 ```
 
+
+The kit bots also accept `--stages 61-65`, so suites can run as separate shards in parallel.
 
 ### Android release 0.1.1
 

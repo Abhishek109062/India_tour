@@ -37,7 +37,7 @@ Each cycle runs research → plan → build → test → evaluate. Tick a box on
 - [x] Ten monsoon stages with rain that warns of each gust
 
 ### Phase 4 · Chapter 7 · Mela (61–70)
-- [ ] New verb: gravity flips
-- [ ] Ten fairground stages
+- [x] New verb: gravity flips, first by purple light, then by the magician’s hat
+- [x] Ten fairground stages with a giant wheel to ride
 
 ### Phase 5 · Evaluate, fix, plan cycle 2

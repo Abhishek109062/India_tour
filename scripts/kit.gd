@@ -23,6 +23,12 @@ var roofs: Array[Vector3] = []
 var toy: Node2D
 var backdrop := ""
 var clock := 0.0
+## The way gravity should point this tick. Fields set it to -1.
+var want_pull := 1.0
+# A second cursor, for ceilings.
+var tx := 0.0
+var ty := 190.0
+var lids: Array[Vector2] = []
 
 # --- A chapter overrides these ---
 func _layout(_id: int) -> void: pass
@@ -44,6 +50,8 @@ func _ready() -> void:
 	player.fall_y = 790
 	player.z_index = 5
 	player.replay_on_jump = false
+	# A sinking raft or gondola must not weaken the jump off it.
+	player.platform_on_leave = CharacterBody2D.PLATFORM_ON_LEAVE_ADD_UPWARD_VELOCITY
 	player.fell.connect(_on_fall)
 	player.died.connect(_complete_death)
 	player.exited.connect(_finish)
@@ -105,6 +113,34 @@ func gap(w: float, wide := false) -> Rigs.Gap:
 	next_wall()
 	return rig
 
+## Ceiling from the second cursor. Runners with flipped gravity walk under it.
+func lid(w: float) -> void:
+	var body := solid(tx, -260, w, ty + 260)
+	var face := Rigs.Wall.new()
+	face.texture = load(walls[(wall_turn + 1) % walls.size()])
+	face.size = Vector2(w, ty + 260)
+	face.position.y = ty + 260
+	face.scale.y = -1
+	body.add_child(face)
+	lids.append(Vector2(tx, tx + w))
+	tx += w
+
+func lid_gap(w: float, wide := false) -> Rigs.Gap:
+	var rig := Rigs.Gap.new()
+	rig.width = w
+	rig.wide = wide
+	hang(rig, 44, tag("gap"))
+	tx += 44 + w
+	return rig
+
+## Hang any rig from the ceiling, `dx` past the ceiling cursor.
+func hang(rig: Rigs.Rig, dx: float, key := "") -> Rigs.Rig:
+	rig.over = true
+	rig.scale.y = -1
+	add_rig(rig, tx + dx, ty, key)
+	if not rig is Rigs.Gap: rig.mark.y = ty + 60
+	return rig
+
 func next_wall() -> void: wall_turn += 1
 
 func ledge(x: float, y: float, w: float) -> StaticBody2D:
@@ -164,6 +200,7 @@ func _physics_process(delta: float) -> void:
 	# Zones claim these again each tick while the runner is inside them.
 	player.water_y = INF
 	player.traction = 1.0
+	want_pull = 1.0
 	if saved < saves.size() and player.is_on_floor() and player.position.x >= saves[saved].x and absf(player.position.y - saves[saved].y) < 4:
 		player.spawn = saves[saved]
 		saved += 1
@@ -172,6 +209,7 @@ func _physics_process(delta: float) -> void:
 	for rig in rigs:
 		rig.tick(player, delta)
 		if player.dying: return
+	if not player.can_flip: player.set_pull(want_pull)
 	if player.is_on_floor() and absf(player.position.x - goal.x) < 30 and absf(player.position.y - goal.y) < 6:
 		player.begin_door_entry(goal - Vector2(0, 28))
 

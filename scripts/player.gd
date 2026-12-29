@@ -50,6 +50,8 @@ const GLIDE_FALL := 85.0
 var can_glide := false
 var gliding := false
 var glide_spent := false
+var can_flip := false
+var flip_spent := false
 var water_y := INF
 var pull := 1.0
 var hitbox := CollisionShape2D.new()
@@ -119,6 +121,7 @@ func respawn() -> void:
 	set_pull(1.0)
 	_set_glide(false)
 	glide_spent = false
+	flip_spent = false
 	traction = 1.0
 	edge_grace = 0.0
 	jump_buffer = 0.0
@@ -229,6 +232,12 @@ func _physics_process(delta: float) -> void:
 		elif not glide_spent:
 			_set_glide(true)
 			jump_buffer = 0
+	elif can_flip and not wet and jump_buffer >= .1 and edge_grace <= 0 and not is_on_floor() and not flip_spent:
+		jump_buffer = 0
+		flip_spent = true
+		set_pull(-pull)
+		GameFX.play(self, "flip", -5)
+		GameFX.burst_dust(get_parent(), position, Color("#e7a8ff"), 9, z_index + 1)
 	if jump_buffer > 0 and edge_grace > 0 and velocity.y * pull >= 0:
 		jump_buffer = 0
 		edge_grace = 0
@@ -242,6 +251,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	var grounded := is_on_floor()
 	if grounded:
+		flip_spent = false
 		_set_glide(false)
 		glide_spent = false
 	var sliding := grounded and traction < 1 and absf(velocity.x) > 45

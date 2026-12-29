@@ -93,6 +93,7 @@ func _stage(id: int) -> void:
 	var wrong := []
 	for rig in level.rigs:
 		if rig is Rigs.Gap:
+			p.pull = -1.0 if rig.over else 1.0
 			p.position = Vector2(rig.position.x + rig.width * .5, 760)
 			level._on_fall()
 			if not level.retry_clues.has(rig.key): wrong.append(rig.key)
@@ -118,9 +119,33 @@ func _verbs() -> void:
 	for i in 60: await physics_frame
 	_check(p.is_on_floor() and not p.glide_spent, "Landing readies the kite again")
 	p.can_glide = false
+	level.want_pull = -1.0
+	level.set_physics_process(false)
 	p.set_pull(-1)
 	for i in 6: await physics_frame
 	_check(p.up_direction == Vector2.DOWN and p.position.y < 600, "Flipped gravity pulls the runner up")
 	p.respawn()
 	await physics_frame
 	_check(p.pull == 1.0 and p.up_direction == Vector2.UP and p.hitbox.position.y == -38, "Respawn restores normal gravity")
+	await _load(66)
+	p = level.player
+	for i in 5: await physics_frame
+	var pulls := []
+	for press in 3:
+		Input.action_press("jump")
+		await physics_frame
+		Input.action_release("jump")
+		for i in 8: await physics_frame
+		pulls.append(p.pull)
+	_check(pulls == [1.0, -1.0, -1.0], "The hat turns the runner over once per leap")
+	await _load(51)
+	p = level.player
+	p.position = Vector2(900, 640)
+	for i in 90: await physics_frame
+	_check(p.afloat() or absf(p.velocity.y) < 60, "The runner floats in a pool")
+	_check(not p.dying and p.position.y < 700, "Bright water is safe to rest in")
+	await _load(61)
+	p = level.player
+	p.position = Vector2(860, 599)
+	for i in 80: await physics_frame
+	_check(p.pull < 0 and p.is_on_floor() and absf(p.position.y - level.ty) < 2, "Purple light stands the runner on the ceiling")

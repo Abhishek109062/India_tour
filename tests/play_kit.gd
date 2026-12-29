@@ -99,7 +99,7 @@ func _seek(p: CharacterBody2D, plan: Dictionary) -> void:
 	for rig in level.rigs:
 		# A short hop here would miss the far side. The gap's own jump is enough.
 		if "wide" in rig and rig.position.x - p.position.x > -10 and rig.position.x - p.position.x < 290: return
-		if "far_x" in rig and rig.aboard(p):
+		if "far_x" in rig and rig.riding(p) >= 0:
 			if absf(at.x - p.position.x) < 34 and p.position.y - at.y < 186: plan.jump = true
 			return
 	if p.afloat():

@@ -35,6 +35,12 @@ const BOOK := [
 	"intro":[["NANI", "Papa forgot his tiffin! His office is just across town.","tap"],
 		["YOU", "Ten minutes, Nani. It’s hardly raining.","drip"],
 		["NANI", "Beta… that’s not the street. That’s the river.","thunder"]]},
+	{"title":"Mela", "short":"THE FAIR", "first":61,
+	"scene":"res://scenes/mela_%02d.tscn", "night":true, "floor_sound":"wood", "theme":"mela", "music":"mela",
+	"controls":"Swipe up to jump   •   Purple light turns you over",
+	"intro":[["ANNOUNCEMENT", "Golu, wherever you are, come to the main stage.","station_chime"],
+		["YOU", "Golu? That’s my cousin! I looked away for one jalebi!","wah"],
+		["JAADUGAR", "Seek him, beta. But at my mela, up is down.","flip"]]},
 ]
 const CHAPTER_SIZE := 10
 ## Set by the chapter map. Stage scenes read it when they start.
@@ -48,6 +54,7 @@ const PAR := {
 	31: 24.0, 32: 19.0, 33: 24.0, 34: 30.0, 35: 30.0, 36: 43.0, 37: 36.0, 38: 35.0, 39: 56.0, 40: 74.0,
 	41: 22.0, 42: 24.0, 43: 28.0, 44: 29.0, 45: 30.0, 46: 37.0, 47: 39.0, 48: 40.0, 49: 37.0, 50: 47.0,
 	51: 23.0, 52: 24.0, 53: 32.0, 54: 31.0, 55: 41.0, 56: 40.0, 57: 44.0, 58: 48.0, 59: 48.0, 60: 59.0,
+	61: 20.0, 62: 26.0, 63: 29.0, 64: 29.0, 65: 30.0, 66: 33.0, 67: 44.0, 68: 51.0, 69: 42.0, 70: 63.0,
 }
 const STORY_LINES := {
 	1: ["HOME LANE", "Didi left her train ticket! Reach Central Station."],
@@ -110,6 +117,16 @@ const STORY_LINES := {
 	58: ["ULTA CHHATA", "When the rain leans, don’t jump."],
 	59: ["TRAFFIC JAM", "The taxi says it can swim."],
 	60: ["PAPA KA TIFFIN", "The office is right there. Lunch is still warm!"],
+	61: ["MELA CHALO", "Golu went towards the lights."],
+	62: ["GUBBARE", "Those balloons held Golu’s weight. Barely."],
+	63: ["GIANT WHEEL", "One round only. Mind your step."],
+	64: ["DODGEM", "Nobody here has a licence."],
+	65: ["ULTA GHAR", "The house where the ceiling is the floor."],
+	66: ["JADUI TOPI", "The magician lent you a hat. Jump again to flip."],
+	67: ["MAUT KA KUAN", "They ride on the walls. So can you."],
+	68: ["BATTI GUL", "The purple light keeps going out."],
+	69: ["JAADUGAR", "He wants his hat back."],
+	70: ["GOLU KAHAN HAI", "There he is! Near the last ride!"],
 }
 
 

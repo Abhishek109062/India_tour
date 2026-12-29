@@ -47,6 +47,8 @@ class Rig extends Node2D:
 	var alt := false
 	var age := -1.0
 	var lifts := false
+	## True for a rig that hangs from a ceiling. It is drawn and hit upside down.
+	var over := false
 	var art := {}
 	func build() -> void: pass
 	func reset() -> void: pass
@@ -55,7 +57,10 @@ class Rig extends Node2D:
 	func fall_distance(_x: float) -> float: return INF
 	func hits(p: CharacterBody2D, box: Rect2) -> bool:
 		var top := p.position.y - (76.0 if p.pull > 0 else 0.0)
+		if over: box.position.y = 2 * position.y - box.end.y
 		return box.intersects(Rect2(p.position.x - 13, top + 5, 26, 66))
+	## Is the runner on this rig's side of the room?
+	func same_side(p: CharacterBody2D) -> bool: return over == (p.pull < 0)
 	func sprite(file: String, factor := 1.0) -> Sprite2D:
 		var s := Sprite2D.new()
 		s.texture = load(file)
@@ -85,9 +90,12 @@ class Gap extends Rig:
 		quip = quip if quip != "Oops!" else ("Kite was optional?" if wide else "Mind the gap, hero!")
 		plate = true
 		mark = position + Vector2(-86, 0)
-		lip = stage.solid(position.x - 44, position.y, 44, 26)
+		lip = stage.solid(position.x - 44, position.y - (26 if over else 0), 44, 26)
+		if over:
+			plate = false
+			mark = position + Vector2(-100, 60)
 	func reset() -> void:
-		lip.position.y = position.y
+		lip.position.y = position.y - (26 if over else 0)
 		lip.get_child(0).set_deferred("disabled", false)
 		queue_redraw()
 	func tick(p: CharacterBody2D, dt: float) -> void:
@@ -100,20 +108,26 @@ class Gap extends Rig:
 		age += dt
 		if age > .16:
 			lip.get_child(0).set_deferred("disabled", true)
-			lip.position.y += 620 * dt
+			lip.position.y += 620 * dt * (-1 if over else 1)
 			queue_redraw()
 	func _draw() -> void:
-		var y := lip.position.y - position.y if lip else 0.0
+		var y := absf(lip.position.y + (26 if over else 0) - position.y) if lip else 0.0
 		draw_rect(Rect2(-44, y - 3, 44, 29), INK)
 		draw_rect(Rect2(-42, y, 40, 9), Color("#fff3d6"))
 		draw_rect(Rect2(-42, y + 9, 40, 14), Color("#c98a66"))
 		if alt:
 			for x in [-34, -20, -11]: draw_line(Vector2(x, y), Vector2(x + 6, y + 21), INK, 3)
 	func fall_distance(x: float) -> float:
+		if not same_side(stage.player) and not (wide and stage.player.can_flip): return INF
 		return absf(x - position.x - width * .5) if x > position.x - 60 and x < position.x + width + 40 else INF
 	func pilot(p: CharacterBody2D, plan: Dictionary) -> void:
 		var x := p.position.x - position.x
 		if p.is_on_floor() and absf(p.position.y - position.y) < 4 and x > -(60 if alt else 34) and x < 12: plan.jump = true
+		if wide and p.can_flip and same_side(p):
+			# Leap, then turn over to the other side of the room.
+			if p.is_on_floor() and absf(p.position.y - position.y) < 4 and x > -190 and x < 0: plan.jump = true
+			elif not p.is_on_floor() and not p.flip_spent and p.velocity.y * p.pull > -330 and x > -190 and x < 60: plan.jump = true
+			return
 		if wide and p.can_glide and not p.gliding and not p.glide_spent and p.velocity.y > -40 and x > -40 and x < width: plan.jump = true
 		# Fold the kite once the far roof is underneath.
 		if wide and p.gliding and x > width + 40 and x < width + 160: plan.jump = true
@@ -266,8 +280,10 @@ class Cycle extends Rig:
 		mark = position + Vector2(-span * .5 - 80, 0)
 		if style == "whistle": art.pot = sprite("res://assets/environments/patang/cooker.png", 1.15); art.pot.position.y = -52
 		if style == "frog": build_frog()
+	## The two frames of whatever is hopping.
+	var hop_art := ["res://assets/environments/baarish/frog_sit.png", "res://assets/environments/baarish/frog_jump.png"]
 	func build_frog() -> void:
-		art.frog = sprite("res://assets/environments/baarish/frog_sit.png")
+		art.frog = sprite(hop_art[0])
 	func hop() -> float: return 0.0 if on() else sin(clampf((t() - _quiet()) / (period - _quiet()), 0, 1) * PI) * 215
 	func _quiet() -> float: return hold + (.3 if alt else 0.0)
 	func t() -> float: return fposmod(stage.clock + offset + (period * .45 if alt else 0.0), period)
@@ -277,7 +293,7 @@ class Cycle extends Rig:
 		if was > t(): FX.nearby(p, global_position.x, {"whistle":"cooker","wire":"zap","flame":"swing"}.get(style, "spray"), -5)
 		if style == "frog":
 			# On the ground it fills the lane; at the top of its hop you can run under.
-			art.frog.texture = load("res://assets/environments/baarish/frog_%s.png" % ("sit" if on() else "jump"))
+			art.frog.texture = load(hop_art[0 if on() else 1])
 			art.frog.position.y = -31 - hop()
 			if hits(p, Rect2(position + Vector2(-34, -56 - hop()), Vector2(68, 52))): stage.blame(self)
 			return
@@ -678,65 +694,163 @@ class Ferry extends Rig:
 	var file := "res://assets/environments/patang/lantern.png"
 	var far_x := 0.0
 	var far_y := 0.0
-	var body: AnimatableBody2D
-	var bob := 0.0
+	var count := 1
+	var bodies: Array[AnimatableBody2D] = []
+	var leaving := false
 	func build() -> void:
 		mark = position + Vector2(-90, 0)
 		plate = true
-		body = AnimatableBody2D.new()
-		body.sync_to_physics = false
-		var shape := CollisionShape2D.new()
-		var bounds := RectangleShape2D.new()
-		bounds.size = Vector2(width, 18)
-		shape.shape = bounds
-		shape.position.y = 9
-		shape.one_way_collision = true
-		body.add_child(shape)
-		body.z_index = 2
-		stage.add_child(body)
-		var s := Sprite2D.new()
-		s.texture = load(file)
-		s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		s.scale = Vector2.ONE * width / s.texture.get_width()
-		s.position.y = s.texture.get_height() * s.scale.y * .5 - 8
-		body.add_child(s)
-	func where(ahead := 0.0) -> Vector2:
+		for i in count:
+			var body := AnimatableBody2D.new()
+			body.sync_to_physics = false
+			var shape := CollisionShape2D.new()
+			var bounds := RectangleShape2D.new()
+			bounds.size = Vector2(width, 18)
+			shape.shape = bounds
+			shape.position.y = 9
+			shape.one_way_collision = true
+			body.add_child(shape)
+			body.z_index = 2
+			stage.add_child(body)
+			var s := Sprite2D.new()
+			s.texture = load(file)
+			s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			s.scale = Vector2.ONE * width / s.texture.get_width()
+			s.position.y = s.texture.get_height() * s.scale.y * .5 - 8
+			body.add_child(s)
+			bodies.append(body)
+	func where(ahead := 0.0, _i := 0) -> Vector2:
 		var u := .5 - .5 * cos((stage.clock + ahead) * TAU / period + (PI if alt else 0.0))
 		return a.lerp(b, u)
-	func reset() -> void: body.position = where()
-	func tick(_p: CharacterBody2D, _dt: float) -> void: body.position = where()
+	func reset() -> void:
+		leaving = false
+		tick(null, 0)
+	func tick(_p: CharacterBody2D, _dt: float) -> void:
+		for i in count: bodies[i].position = where(0, i)
 	func fall_distance(x: float) -> float:
 		return absf(x - (position.x + far_x) * .5) if x > position.x - 50 and x < far_x + 40 else INF
-	func aboard(p: CharacterBody2D) -> bool:
-		return p.is_on_floor() and absf(p.position.x - body.position.x) < width * .5 + 20 and absf(p.position.y - body.position.y) < 20
+	## The platform the runner stands on, or -1.
+	func riding(p: CharacterBody2D) -> int:
+		for i in count:
+			var off := p.position - bodies[i].position
+			if absf(off.x) < width * .5 + 20 and absf(off.y) < 20 and p.velocity.y >= -20: return i
+		return -1
 	func pilot(p: CharacterBody2D, plan: Dictionary) -> void:
-		if aboard(p):
+		var on := riding(p)
+		if on >= 0 and p.position.x > position.x and p.position.x < far_x:
 			var up := p.position.y - far_y
 			var land := p.position.x + 300 * airtime(minf(up, 105))
-			var clear := up < 100 and land > far_x + 26
 			# Stay centred until the far side is one jump away.
-			var x := p.position.x - body.position.x
+			var x := p.position.x - bodies[on].position.x
 			plan.drive = 0 if absf(x) < 14 else -signf(x)
-			if clear:
+			leaving = up < 96 and land > far_x + 26
+			if leaving:
 				plan.drive = 1
 				plan.jump = true
-			plan.hold = not clear
+			else: plan.hold = true
 			return
 		var edge := position.x - 30
 		if p.is_on_floor() and p.position.x > edge - 26 and p.position.x < position.x + 14 and absf(p.position.y - position.y) < 5:
-			for try in 2:
-				var t := airtime(p.position.y - where(.8).y)
-				var then := where(t)
-				if absf(p.position.x + 300 * t - then.x) < width * .5 - 16:
+			leaving = false
+			for i in count:
+				var t := airtime(minf(p.position.y - where(.8, i).y, 105))
+				var then := where(t, i)
+				if p.position.y - then.y < 100 and absf(p.position.x + 300 * t - then.x) < width * .5 - 16:
 					plan.jump = true
 					return
 			plan.drive = 0
 			plan.jump = false
 			plan.hold = true
-		elif not p.is_on_floor() and p.position.x > position.x - 60 and p.position.x < far_x - 80 and p.velocity.y > 0:
-			var x := p.position.x - body.position.x
+		elif not leaving and not p.is_on_floor() and p.position.x > position.x - 60 and p.position.x < far_x - 80 and p.velocity.y > 0:
+			var x := INF
+			for body in bodies:
+				if absf(p.position.x - body.position.x) < absf(x) and body.position.y > p.position.y - 10: x = p.position.x - body.position.x
+			if x == INF: return
 			if absf(x) < 20: plan.drive = 0
 			elif x > 20: plan.drive = -1
+
+## A giant wheel to ride across. After a miss it turns the other way.
+class Wheel extends Ferry:
+	var radius := 185.0
+	func build() -> void:
+		count = 6
+		width = 104
+		period = 10.0
+		file = "res://assets/environments/mela/gondola.png"
+		super()
+		for body in bodies:
+			var roof := Sprite2D.new()
+			roof.texture = load("res://assets/environments/mela/canopy.png")
+			roof.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			roof.scale = Vector2.ONE * .9
+			roof.position.y = -54
+			roof.modulate.a = .55
+			body.add_child(roof)
+	func hub() -> Vector2: return Vector2((position.x + far_x) * .5, position.y - 70)
+	func where(ahead := 0.0, i := 0) -> Vector2:
+		var angle: float = (stage.clock + ahead) * TAU / period + i * TAU / count
+		return hub() + Vector2(-cos(angle), -sin(angle) * (-1 if alt else 1)) * radius
+	func tick(p: CharacterBody2D, dt: float) -> void:
+		super(p, dt)
+		queue_redraw()
+	func _draw() -> void:
+		var at := hub() - position
+		for side in [-1, 1]: draw_line(at, at + Vector2(side * 90, 330), Color("#8794b0"), 12)
+		for ring in [[radius + 6, INK, 16.0], [radius + 6, Color("#ef4f8b"), 9.0], [radius * .55, Color("#ffca42"), 4.0]]: draw_arc(at, ring[0], 0, TAU, 40, ring[1], ring[2])
+		for i in count: draw_line(at, where(0, i) - position, Color("#ffca42"), 4)
+		for i in 24:
+			var angle: float = i * TAU / 24 + stage.clock * .3
+			draw_rect(Rect2(at + Vector2(cos(angle), sin(angle)) * (radius + 6) - Vector2(4, 4), Vector2(8, 8)), [Color("#ffe36e"), Color("#8ff0e0"), CREAM][(i + int(stage.clock * 4)) % 3])
+		draw_circle(at, 20, INK)
+		draw_circle(at, 14, GOLD)
+
+## A stage where up is down. After its gap catches you, the edge moves.
+class Field extends Rig:
+	var gap: Gap
+	var width := 900.0
+	## Above zero, the field blinks: seconds per cycle, and seconds lit.
+	var period := 0.0
+	var lit := 3.2
+	func build() -> void: z_index = -1
+	func start() -> float: return position.x + (90.0 if gap and gap.alt else 0.0)
+	func beat() -> float: return fposmod(stage.clock + position.x * .002, period - (.5 if gap and gap.alt else 0.0))
+	func on() -> bool: return period <= 0 or beat() < lit
+	func tick(p: CharacterBody2D, _dt: float) -> void:
+		queue_redraw()
+		if on() and p.position.x > start() and p.position.x < position.x + width: stage.want_pull = -1.0
+	func pilot(p: CharacterBody2D, plan: Dictionary) -> void:
+		var x := p.position.x - start()
+		if period > 0 and p.is_on_floor() and p.pull > 0 and x > -40 and x < 8 and beat() > .2 and not (on() and x > 0): plan.drive = 0
+	func _draw() -> void:
+		var x0 := start() - position.x
+		var glow := .2 if on() else .05
+		draw_rect(Rect2(x0, 0, width - x0, 420), Color("#c86bff", glow))
+		for side in [x0, width - 6]:
+			for i in 14: draw_rect(Rect2(side, i * 30 + 4, 6, 20), Color("#ffd7ff", .95 if on() else .3))
+		if period > 0:
+			for i in 4: draw_rect(Rect2(x0 - 34, 330 - i * 26, 16, 16), Color("#ff9cf5") if on() and beat() < lit * (1 - i * .25) else INK)
+		if not on(): return
+		for i in int((width - x0) / 46):
+			var y := 400 - fposmod(stage.clock * 150 + i * 89, 390)
+			var x := x0 + 22 + i * 46
+			draw_polyline([Vector2(x - 9, y + 9), Vector2(x, y), Vector2(x + 9, y + 9)], Color("#ffe3ff", .75), 4)
+
+## Too tall to jump. Take the other side of the room.
+class Barrier extends Rig:
+	var tall := 270.0
+	func build() -> void: stage.solid(position.x - 24, position.y if over else position.y - tall, 48, tall)
+	func pilot(p: CharacterBody2D, plan: Dictionary) -> void:
+		var x := p.position.x - position.x
+		if not p.can_flip or not same_side(p) or x < -330 or x > -40: return
+		if p.is_on_floor(): plan.jump = true
+		elif not p.flip_spent and p.velocity.y * p.pull > -330: plan.jump = true
+	func _draw() -> void:
+		draw_rect(Rect2(-27, -tall - 3, 54, tall + 3), INK)
+		for i in int(tall / 30):
+			draw_rect(Rect2(-24, -tall + i * 30, 48, 30), Color("#ef4f8b") if i % 2 else CREAM)
+			draw_rect(Rect2(-24, -tall + i * 30, 48, 4), Color("#ffffff60"))
+		draw_rect(Rect2(-32, -tall - 12, 64, 14), INK)
+		draw_rect(Rect2(-29, -tall - 9, 58, 8), GOLD)
 
 ## Runs you down from behind. After a miss it starts closer.
 class Chase extends Rig:

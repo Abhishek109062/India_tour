@@ -17,6 +17,10 @@ Chapters from Stage 41 on share `scripts/kit.gd` and `scripts/kit_rigs.gd`. A ch
 
 **Set `cy` before placing rigs on a roof that changes height.** Rigs take the cursor's height at the moment they are added.
 
+### Ceilings
+
+`lid(w)` and `lid_gap(w)` build a ceiling from a second cursor, `tx`. `hang(rig, dx, key)` attaches any rig to it upside down; drawing and hits are mirrored for you. End a ceiling at least 400 px after the hole it covers, so the runner has room to come back down.
+
 ## Writing a rig
 
 A `Rig` owns one trap. Give it `mark` (where the retry clue goes), `quip` (2–5 words) and these methods:
