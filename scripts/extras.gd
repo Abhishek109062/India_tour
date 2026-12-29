@@ -54,8 +54,9 @@ func _settle() -> void:
 		preload("res://scripts/ulta.gd").prime(level)
 		badge = FX.make_pill_label(level.get_node("TouchControls"), "ULTA", 18, 18, 104, 40, 20, Color("#ffd7f0"), Color("#7a1f5cdd"))
 	# Colliders reach the physics space after the first tick.
-	await get_tree().physics_frame
-	await get_tree().physics_frame
+	for i in 2:
+		if not is_inside_tree(): return
+		await get_tree().physics_frame
 	if not is_inside_tree(): return
 	var id: int = level.street_number
 	var start: Vector2 = level.player.spawn
@@ -67,9 +68,9 @@ func _settle() -> void:
 		add_child(heckler)
 		if id % 3 != 1: heckler.say(HELLO[id % HELLO.size()], 2.4)
 		break
-	if CHAI.has(id):
+	if CHAI.has(id) or level.has_method("chai_spot"):
 		chaiwala = Local.new("chaiwala", true)
-		chaiwala.position = CHAI[id]
+		chaiwala.position = CHAI[id] if CHAI.has(id) else level.chai_spot()
 		add_child(chaiwala)
 	if not Chapters.BOOK[Chapters.chapter(id)].get("office", false):
 		for part in [.33, .62]: _flock(level.player.level_width * part, start.y)

@@ -109,8 +109,9 @@ func _run() -> void:
 	game.browser.screen.get_node("Switch").pressed.emit()
 	await process_frame
 	_check(game.browser.chapter == 3 and game.browser.stops[9].text.begins_with("40"), "Test grid includes office finale")
-	game.browser.screen.get_node("Switch").pressed.emit()
-	await process_frame
+	for extra in range(4, load("res://scripts/chapters.gd").BOOK.size() + 1):
+		game.browser.screen.get_node("Switch").pressed.emit()
+		await process_frame
 	_check(game.browser.chapter == 0 and game.browser.stops.size() == 10, "Return to ten streets while still paused")
 	_touch(0, right, false)
 	game._toggle_pause()

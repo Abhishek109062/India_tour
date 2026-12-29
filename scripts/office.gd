@@ -1050,7 +1050,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if player.finished:
 		if story_time <= 0 and player.wants_jump():
-			Chapters.play(self, 31)
+			_open_browser(4)
 		return
 	_follow_camera(lerpf(camera.position.x, player.position.x + direction * 106, minf(1, delta * 9)))
 	carrying.position = player.position + Vector2(28 if player.sprite.flip_h else -28, -46)
@@ -2087,5 +2087,5 @@ func _finish() -> void:
 	slip.scale = Vector2.ONE * 0.85
 	slip.rotation = -0.05
 	story_layer.add_child(slip)
-	message.text = "Swipe up or press Space to replay Lunch Break."
+	message.text = "Swipe up or press Space for Chapter 5   •   Kati Patang"
 	story_layer.tree_exited.connect(message.show)

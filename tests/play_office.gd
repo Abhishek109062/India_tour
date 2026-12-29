@@ -64,9 +64,9 @@ func _physics_process(_dt: float) -> bool:
 		level.records = records
 		stage += 1
 		if stage == 41:
-			if level.street_number != 31 or records.get_section_keys("best").size() != 10:
+			if level.street_number != 41 or records.get_section_keys("best").size() != 10:
 				return _fail("Incomplete replay or best records")
-			print("PASS  Solved all 10 escalating office stages (tickets=%d/10) and replayed 31." % records.get_section_keys("tickets").size())
+			print("PASS  Solved all 10 escalating office stages (tickets=%d/10) and continued to 41." % records.get_section_keys("tickets").size())
 			_drain(0)
 			return false
 		if level.street_number != stage:
@@ -86,6 +86,10 @@ func _physics_process(_dt: float) -> bool:
 		mem.done = true
 		print("  Time %d: %.1fs (ticket=%s)" % [stage, ticks / 60.0, level.punch.collected])
 	if p.entering or p.finished:
+		if level.pause_open and level.browser:
+			_drive_and_jump(0, false)
+			level.browser._launch(41)
+			return false
 		_drive_and_jump(0, p.finished and stage == 40 and level.story_time <= 0)
 		return false
 

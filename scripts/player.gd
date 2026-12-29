@@ -43,9 +43,41 @@ var step_delay := 0.0
 var last_step_frame := -1
 var step_toggle := false
 
+
+# Chapter verbs. All off by default, so earlier chapters keep their exact feel.
+signal glided(open: bool)
+const GLIDE_FALL := 85.0
+var can_glide := false
+var gliding := false
+var glide_spent := false
+var water_y := INF
+var pull := 1.0
+var hitbox := CollisionShape2D.new()
+
+func afloat() -> bool:
+	return position.y - 34 > water_y
+
+## Turn gravity over. Feet stay the origin, so position.y is the ceiling's edge.
+func set_pull(value: float) -> void:
+	if pull == value: return
+	pull = value
+	up_direction = Vector2(0, -pull)
+	# Pivot around the body so the flip never pushes the runner into a floor.
+	position.y += 76.0 * pull
+	hitbox.position.y = -38.0 * pull
+	velocity.y *= .35
+	sprite.flip_v = pull < 0
+	edge_grace = 0.0
+
+func _set_glide(open: bool) -> void:
+	if gliding == open: return
+	gliding = open
+	glide_spent = true
+	if open: velocity.y = minf(velocity.y, -60)
+	glided.emit(open)
+
 func _ready() -> void:
 	spawn = position
-	var hitbox := CollisionShape2D.new()
 	var bounds := RectangleShape2D.new()
 	bounds.size = Vector2(32, 76)
 	hitbox.shape = bounds
@@ -74,7 +106,7 @@ func _ready() -> void:
 func _pose(region: Rect2, lift := 0.0) -> void:
 	region = Cast.frame(region)
 	sprite.region_rect = region
-	sprite.position.y = -region.size.y * 0.3 - lift
+	sprite.position.y = (-region.size.y * 0.3 - lift) * pull
 
 func _idle() -> void:
 	_pose(Rect2(75,76,94,144))
@@ -84,6 +116,9 @@ func respawn() -> void:
 	entering = false
 	finished = false
 	invert_horizontal = false
+	set_pull(1.0)
+	_set_glide(false)
+	glide_spent = false
 	traction = 1.0
 	edge_grace = 0.0
 	jump_buffer = 0.0
@@ -160,32 +195,55 @@ func _physics_process(delta: float) -> void:
 		if replay_on_jump and wants_jump():
 			get_tree().reload_current_scene()
 		return
-	velocity.y += 980.0 * delta
+	var wet := afloat()
+	if wet:
+		# Float up to the chest. A stroke briefly beats the water.
+		var depth := position.y - 34 - water_y
+		if velocity.y > -170: velocity.y = lerpf(velocity.y, clampf(-depth * 7, -230, 160), minf(1, delta * 9))
+		else: velocity.y += 760.0 * delta
+	else:
+		velocity.y += 980.0 * pull * delta
+	if gliding: velocity.y = minf(velocity.y, GLIDE_FALL)
 	var move_dir := Input.get_axis("move_left", "move_right")
 	if move_dir == 0 and controls:
 		move_dir = controls.axis
 	if invert_horizontal:
 		move_dir = -move_dir
 	if traction >= 1.0:
-		velocity.x = move_dir * 300.0
+		velocity.x = move_dir * (225.0 if wet else 300.0)
 	else:
 		var accel := 680.0 if move_dir != 0.0 else 190.0
 		velocity.x = move_toward(velocity.x, move_dir * 300.0, accel * delta)
 	# A thumb tap just before touchdown or a few frames off a ledge still counts.
 	jump_buffer = 0.10 if wants_jump() else maxf(0, jump_buffer - delta)
-	edge_grace = 0.067 if is_on_floor() and velocity.y >= 0 else maxf(0, edge_grace - delta)
-	if jump_buffer > 0 and edge_grace > 0 and velocity.y >= 0:
+	edge_grace = 0.067 if is_on_floor() and velocity.y * pull >= 0 else maxf(0, edge_grace - delta)
+	if jump_buffer > 0 and wet and not is_on_floor() and velocity.y > -170:
+		jump_buffer = 0
+		velocity.y = -430
+		GameFX.play(self, "paddle", -9)
+		GameFX.burst_dust(get_parent(), Vector2(position.x, water_y), Color("#d8f4ff"), 6, z_index + 1)
+		jumped.emit()
+	elif can_glide and not wet and jump_buffer >= .1 and edge_grace <= 0 and not is_on_floor():
+		# The same swipe that jumps opens the kite, and closes it early.
+		if gliding: _set_glide(false)
+		elif not glide_spent:
+			_set_glide(true)
+			jump_buffer = 0
+	if jump_buffer > 0 and edge_grace > 0 and velocity.y * pull >= 0:
 		jump_buffer = 0
 		edge_grace = 0
-		velocity.y = -470
+		velocity.y = -470 * pull
 		squash = Vector2(0.86, 1.16)
 		GameFX.play(self, "leap", -8)
 		GameFX.burst_dust(get_parent(), position, dust, 5, z_index - 1)
 		jumped.emit()
-	var impact_speed := velocity.y
+	var impact_speed := velocity.y * pull
 	step_delay = maxf(0, step_delay - delta)
 	move_and_slide()
 	var grounded := is_on_floor()
+	if grounded:
+		_set_glide(false)
+		glide_spent = false
 	var sliding := grounded and traction < 1 and absf(velocity.x) > 45
 	if sliding and not skidding:
 		GameFX.play(self, "skid", -8)
@@ -204,16 +262,17 @@ func _physics_process(delta: float) -> void:
 	squash = squash.lerp(Vector2.ONE, minf(1.0, delta * 14.0))
 	sprite.scale = Vector2(0.6 * squash.x, 0.6 * squash.y)
 	if shadow != null:
-		shadow.visible = grounded
+		shadow.visible = grounded and pull > 0
 	position.x = clampf(position.x, 36, level_width - 36)
-	if position.y > fall_y:
+	if position.y > fall_y or (pull < 0 and position.y < -40):
 		fell.emit()
 		return
 	if velocity.x != 0:
 		sprite.flip_h = velocity.x < 0
+	var rise := velocity.y * pull
 	if not is_on_floor():
 		last_step_frame = -1
-		_pose(Rect2(314,308,110,142) if velocity.y < -90 else (Rect2(546,292,122,129) if velocity.y < 90 else Rect2(771,328,120,141)))
+		_pose(Rect2(314,308,110,142) if rise < -90 else (Rect2(546,292,122,129) if rise < 90 else Rect2(771,328,120,141)))
 	elif position.x >= exit_x:
 		last_step_frame = -1
 		begin_door_entry(Vector2(exit_x + 15, position.y - 28))

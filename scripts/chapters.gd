@@ -23,6 +23,12 @@ const BOOK := [
 	"intro":[["DIDI", "Arre chhotu! One stamp before 2 PM lunch!","station_chime"],
 		["YOU", "One stamp? Easy. Back in five!","tap"],
 		["CLERK", "Form filled? Go to Counter 4. Maybe.","slap_thud"]]},
+	{"title":"Kati Patang", "short":"ROOFTOPS", "first":41,
+	"scene":"res://scenes/patang_%02d.tscn", "night":false, "floor_sound":"walk", "theme":"patang", "music":"patang",
+	"controls":"Swipe up to jump   •   Swipe again in the air for the kite",
+	"intro":[["DADAJI", "Someone cut my lucky kite! It flew over the rooftops.","flutter"],
+		["YOU", "I’ll take this one and follow it!","kite_open"],
+		["DADAJI", "Back before sunset, beta. Mind the papads.","papad"]]},
 ]
 const CHAPTER_SIZE := 10
 ## Set by the chapter map. Stage scenes read it when they start.
@@ -34,6 +40,7 @@ const PAR := {
 	11: 12.0, 12: 15.0, 13: 15.0, 14: 15.0, 15: 21.0, 16: 15.0, 17: 16.0, 18: 21.0, 19: 33.0, 20: 19.0,
 	21: 25.0, 22: 28.0, 23: 30.0, 24: 37.0, 25: 31.0, 26: 35.0, 27: 41.0, 28: 39.0, 29: 47.0, 30: 63.0,
 	31: 24.0, 32: 19.0, 33: 24.0, 34: 30.0, 35: 30.0, 36: 43.0, 37: 36.0, 38: 35.0, 39: 56.0, 40: 74.0,
+	41: 22.0, 42: 24.0, 43: 28.0, 44: 29.0, 45: 30.0, 46: 37.0, 47: 39.0, 48: 40.0, 49: 37.0, 50: 47.0,
 }
 const STORY_LINES := {
 	1: ["HOME LANE", "Didi left her train ticket! Reach Central Station."],
@@ -76,6 +83,16 @@ const STORY_LINES := {
 	38: ["STAIRWELL B", "Lift out of order. Take the stairs."],
 	39: ["BOSS’S CABIN", "1:58 PM! One signature left."],
 	40: ["1:59 PM", "Stamp it before the lunch shutter drops!"],
+	41: ["CHHAT PE MILO", "Dadaji’s kite went that way. Jump twice to glide."],
+	42: ["PAPAD POLITICS", "Nani’s papads are drying. Tread lightly."],
+	43: ["KAPDE SUKHAO", "Laundry day. The sarees are very springy."],
+	44: ["TANKI FULL", "Someone left the motor on. Again."],
+	45: ["BANDAR MAMA", "The monkey likes your kite."],
+	46: ["HAWA BADLI", "The wind has picked up. Hold on!"],
+	47: ["TEEN SEETI", "Three whistles means the dal is ready."],
+	48: ["MANJHA", "Glass string everywhere. Watch your kite."],
+	49: ["PECH LADAO", "The rival gang owns this sky."],
+	50: ["KATI PATANG", "There it is! Catch it before sunset!"],
 }
 
 

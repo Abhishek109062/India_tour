@@ -8,3 +8,4 @@ export_presets.cfg
 *.aab
 # Source takes and private continuation files stay outside the game.
 builds/sound-sources/
+__pycache__/

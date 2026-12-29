@@ -1,8 +1,8 @@
 # India: Hard Mode — project handoff
 
-Updated 26 December 2026 · Godot 4.8 · GDScript · Android first
+Updated 29 December 2026 · Godot 4.8 · GDScript · Android first
 
-**Four playable stories, 40 stages, 40 optional tickets in source.** Each story has ten stages. [Joota Chupai](WEDDING.md) follows Last Local, and [Lunch Break](OFFICE.md) follows Joota Chupai. Stages 41–50 are open for a future story.
+**Five playable stories, 50 stages, 50 optional tickets in source.** Each story has ten stages. [Joota Chupai](WEDDING.md) follows Last Local, [Lunch Break](OFFICE.md) follows Joota Chupai, and [Kati Patang](PATANG.md) follows Lunch Break. Chapters from 41 on are built with the [stage kit](STAGE_KIT.md). See the [roadmap](ROADMAP.md) for research, plans and progress.
 
 [Signed Android release APK · 0.1.1](builds/india-hard-mode-0.1.1-release.apk) · [Street guide](STREET_STORY.md) · [Railway guide and screenshots](RAILWAY.md) · [Original visual reference](assets/references/gameplay-concept.png)
 
@@ -31,7 +31,7 @@ The shared guide defines the design for all stories. This handoff tracks the cur
 - On desktop, use A/D or the arrows, Space and Escape. You can also drag the joystick with a mouse and swipe upward. Gesture instructions appear in the intro and on pause. [Bazaar at 1386 × 640](builds/gestures/bazaar.png) · [Blackout](builds/gestures/stage-09.png) · [Parcel Lift](builds/gestures/stage-13.png)
 - **Pause → Chapters** keeps the current run alive while browsing. Return with Back and Resume, or select the active stop and press Resume. Starting another stage or returning to the title ends that run. [Pause and sound controls](builds/gestures/pause.png) include mute and 10% volume steps. [Sound preview](builds/sound-preview/India-Hard-Mode-SFX.mp3)
 - **Pause → Test Stages** opens the [developer grid](builds/journey/tests.png) in debug builds with `show_test_menu` enabled. Pick a stage to start fresh and bypass the intro. Release builds show Restart Stage in that spot.
-- Swipe up or press Space after the Stage 10 end card to open [the Last Local intro](builds/journey/intro-rail.png) and Stage 11. After Stage 20, the same gesture opens [the wedding intro](builds/wedding/intro.png). After the Stage 30 photo and end card, it replays Stage 21 directly.
+- Swipe up or press Space after the Stage 10 end card to open [the Last Local intro](builds/journey/intro-rail.png) and Stage 11. After Stage 20, the same gesture opens [the wedding intro](builds/wedding/intro.png). After the Stage 30 photo it opens Lunch Break, and after the Stage 40 stamp it opens Kati Patang.
 
 **Workspace caution.** At this handoff, several playable scenes, scripts, assets and tests are untracked, including Stages 07–30. A fresh checkout alone will be incomplete. Check `git status --short` before moving the project and preserve the working files. The APK and local `export_presets.cfg` are ignored by Git. Keep signing credentials private.
 
@@ -56,6 +56,18 @@ The trap screenshots below illustrate earlier builds with the old HUD. Use the c
 
 **Chapter 2 now remembers individual misses across Stages 11–20.** Compare [Stage 19 before a miss](builds/rail-memory/signal-first.png), [its first retry](builds/rail-memory/signal-retry.png) and [the returning sweep](builds/rail-memory/signal-return.png). The other posts keep their original patterns. See [the railway table](RAILWAY.md#what-changes-after-a-miss) for the ten stages, keys and recovery routes.
 
+## Replay systems shared by every stage
+
+| System | Where | What it does |
+| --- | --- | --- |
+| Medals | `chapters.gd` (`MEDALS`, `PAR`), `extras.gd` | Ticket, chai, first try and fast. `PAR` is the bot's clean time × 1.35 + 1.5 s. |
+| Street life | `extras.gd`, `local.gd` | A heckler at the start, a chai stop (stand still for 1.1 s), pigeons, and a garlanded photo where you last fell. |
+| Ulta mode | `ulta.gd`, the map toggle | Replays a finished chapter with every trap in its second form. Its records are separate. |
+| Cast | `cast.gd`, wardrobe page | Ten characters unlocked by tickets, or by finishing a chapter in Ulta. Art only; everyone handles the same. |
+| Music | `game_music.gd`, `tools/audio/compose.py` | One original loop per chapter on its own bus, with a toggle at home and on pause. |
+
+Generated art comes from `tools/art/*.py`, so it can be rebuilt or extended.
+
 ## Decisions to preserve
 
 - Keep an original Indian setting, expressive pixel art, English or Hinglish reactions and responsive two-thumb controls. Build difficulty through expectation, timing and route changes.
@@ -67,7 +79,7 @@ The trap screenshots below illustrate earlier builds with the old HUD. Use the c
 1. **Playtest on Android when the next build is requested.** Check intro skip, Android Back, running and jumping together with gesture navigation and three-button navigation, HUD and menu fit on wide screens, frame pacing on a budget phone, and whether retries feel quick. Focus on visibility in Street 09, the reversed trolley in 18, the double scan in 19 and the moving door in 20. Listen on a phone speaker and headphones for jump latency and the relative levels of horn, whistle and footsteps. Check that records, mute and volume survive a full app restart.
 2. **Tune the railway with first-time players.** Watch whether they can read the first bag swing without a strip, recover from the trolley recoil, and recognise the returning scan. Verify the last jump on touch with the train already in motion. Keep a clean first clear possible.
 3. **Tune the wedding with first-time players.** Watch whether players notice the echo, wait out the carriage reversal, leave the joystick alone on the sliding floor, and jump to recover the shoe and camera. Check ribbon timing and upper-route clues on a phone.
-4. **Chapter 4 (*Lunch Break*, Stages 31–40) is implemented and desktop-verified in [OFFICE.md](OFFICE.md).** IDs 01–40 stay stable; Stages 41–50 are open for a future story. Playtest Chapter 4 and include it with Chapter 3 in the next Android export.
+4. **Chapter 4 (*Lunch Break*, Stages 31–40) is implemented and desktop-verified in [OFFICE.md](OFFICE.md).** IDs 01–40 stay stable. Playtest Chapter 4 and include it with Chapter 3 in the next Android export.
 5. **Test the signed release on hardware.** The combined ARM APK is 57.4 MB (54.8 MiB), above the early 50 MB target. Android App Bundle packaging, publishing, iOS export and device testing remain open.
 
 ## Where to work
@@ -86,6 +98,8 @@ The trap screenshots below illustrate earlier builds with the old HUD. Use the c
 | Art and audio | `assets/environments/street/`, `assets/references/generated-street-spritesheet.png`, `assets/sounds/` |
 
 ## Verification and build
+
+**Kati Patang and the replay systems (29 December 2026).** On Windows with Godot 4.8, all suites passed headless: the earlier chapters' checks and routes, `check_extras.gd`, `check_kit.gd`, and `play_kit.gd` fresh, changed, ticket-seeking and with simulated touches. Title, map, intro, wardrobe and samples of every chapter were rendered on desktop at 1386 × 640. Music was checked by measurement only (level, peaks, loop seam); nobody has listened to it yet. No Android build or physical-phone check.
 
 **Chapter 4 escalating trap & puzzle overhaul (Stages 31–40).** Every stage now pairs a unique unlock-the-gate mystery with a **strictly escalating roster of live tactile traps (`3 → 4 → 5 → 6 → 7 → 8 → 9 → 10 → 11 → 13`, 76 live encounters)** and expanding room lengths (`4,720 px → 9,900 px`), built via reusable builders in `scripts/office.gd` and detailed props in `scripts/office_trap.gd` (`trap_tile`, `staple_trap`, `fan_drop`, `press`, `chair`, `fake_ticket`+cabinet, `sarcasm_brick`, `file_topple`, `decoy_cp`, `type_zap`, `poison_chai`, `door_wheels`). Headless Godot 4.8 passed `check_office.gd` (0 failures), `play_office.gd` fresh (`9/10`), `--rematch` (`9/10`), `--gestures` at `1386×640` (**`10/10`**), `--gestures --rematch` (`9/10`), and 759 cross-chapter regression assertions plus `play_wedding.gd` (`30 → 31` handoff). Rendered `1386×640` screenshots verified Stages 31–32 and 34–40. No new Android APK or physical-phone check (APK `0.1.1` still contains Stages `01–20`).
 
@@ -123,6 +137,11 @@ GODOT="$HOME/Downloads/Godot.app/Contents/MacOS/Godot"
 "$GODOT" --headless --fixed-fps 60 --script tests/check_office.gd
 "$GODOT" --headless --fixed-fps 60 --script tests/play_office.gd
 "$GODOT" --headless --fixed-fps 60 --script tests/play_office.gd -- --rematch
+"$GODOT" --headless --fixed-fps 60 --script tests/check_extras.gd
+"$GODOT" --headless --fixed-fps 60 --script tests/check_kit.gd
+"$GODOT" --headless --fixed-fps 60 --script tests/play_kit.gd
+"$GODOT" --headless --fixed-fps 60 --script tests/play_kit.gd -- --rematch
+"$GODOT" --headless --fixed-fps 60 --script tests/play_kit.gd -- --tickets
 "$GODOT" --headless --resolution 1386x640 --fixed-fps 60 --script tests/play_office.gd -- --gestures
 "$GODOT" --headless --resolution 1386x640 --fixed-fps 60 --script tests/play_office.gd -- --gestures --rematch
 ```

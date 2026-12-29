@@ -15,6 +15,13 @@ const Wedding = preload("res://scripts/wedding_art.gd")
 const Office = preload("res://scripts/office_art.gd")
 var wedding := false
 var office := false
+## Chapters 5 onward: folder and prefix of the chapter's own art.
+var theme := ""
+var toy: Sprite2D
+const THEMES := {
+	"patang": {"ground":"wall_a", "toy":"kite_gold", "elder":"babuji",
+		"props":[["tank_tower",150,1.5],["antenna",330,1.3],["dish",1130,1.35],["saree_pink",690,1.0]]},
+}
 var juttis: Node2D
 var stamp_prop: Node2D
 var view: View
@@ -31,11 +38,12 @@ var clock := 0.0
 var beat := 0
 var beat_start := 0.0
 
-func _init(mode: View, evening: bool, celebration := false, bhawan := false) -> void:
+func _init(mode: View, evening: bool, celebration := false, bhawan := false, chapter_theme := "") -> void:
 	view = mode
 	night = evening
 	wedding = celebration
 	office = bhawan
+	theme = chapter_theme
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -47,6 +55,8 @@ func _ready() -> void:
 	elif office and ResourceLoader.exists("res://assets/environments/office/office_sky.png"):
 		sky.texture = load("res://assets/environments/office/office_sky.png")
 		sky.modulate = Color("#eef6f0")
+	elif not theme.is_empty():
+		sky.texture = _theme_art(theme + "_sky")
 	sky.centered = false
 	get_viewport().size_changed.connect(_fit_art)
 	_fit_art()
@@ -65,6 +75,8 @@ func _ready() -> void:
 		_wedding_party()
 	elif office:
 		_office_scene()
+	elif not theme.is_empty():
+		_theme_scene()
 	else:
 		train = Rail.new(Rail.Part.VAN,4000,Color("#277781"))
 		train.scale = Vector2.ONE * .79
@@ -101,7 +113,7 @@ func _ready() -> void:
 		car = _prop("props/city_auto.svg", 1110, 638, 1.72)
 		car.position.x += 390
 		car.create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT).tween_property(car,"position:x",car.position.x-390,.87)
-	elif office:
+	elif office or not theme.is_empty():
 		pass
 	elif not night:
 		_prop("props/chai_stall.png", 211, 548, 1.65)
@@ -118,11 +130,40 @@ func _ready() -> void:
 	hero.region_filter_clip_enabled = true
 	hero.scale = Vector2.ONE * 1.35
 	add_child(hero)
-	if not night and not office:
+	if not night and not office and theme.is_empty():
 		ticket = Node2D.new()
 		ticket.draw.connect(_draw_ticket)
 		add_child(ticket)
 	_actors()
+
+func _theme_art(file: String) -> Texture2D:
+	return load("res://assets/environments/%s/%s.png" % [theme, file])
+
+func _theme_scene() -> void:
+	var look: Dictionary = THEMES[theme]
+	var ground := Sprite2D.new()
+	ground.texture = _theme_art(look.ground)
+	ground.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	ground.region_enabled = true
+	ground.region_rect = Rect2(0,0,2880,330)
+	ground.centered = false
+	ground.position = Vector2(-640,630)
+	for item in look.props:
+		FX.prop(self,"res://assets/environments/%s/%s.png" % [theme,item[0]],item[1],634,item[2])
+	add_child(ground)
+	var elder := Sprite2D.new()
+	elder.texture = Cast.texture(look.elder)
+	elder.region_enabled = true
+	elder.region_filter_clip_enabled = true
+	elder.region_rect = Cast.frame(Rect2(75,76,94,144),look.elder)
+	elder.scale = Vector2.ONE*1.35
+	elder.flip_h = true
+	elder.position = Vector2(930,630-elder.region_rect.size.y*.675)
+	add_child(elder)
+	toy = Sprite2D.new()
+	toy.texture = _theme_art(look.toy)
+	toy.z_index = 2
+	add_child(toy)
 
 func _office_scene() -> void:
 	var floor_deck := Office.new(Office.Part.DESK,2560,0)
@@ -253,6 +294,10 @@ func _process(delta: float) -> void:
 		var fly := smoothstep(0,.72,clock-beat_start) if beat == 1 else float(beat > 1)
 		juttis.position = Vector2(938 - 750*fly, 608 - 220*fly - 110*sin(fly*PI))
 		juttis.rotation = fly*TAU
+	if toy:
+		var away := smoothstep(0,1.1,clock-beat_start) if beat == 1 else float(beat > 1)
+		toy.position = Vector2(846,430).lerp(Vector2(1120,170),away) + Vector2(sin(clock*2)*9,sin(clock*3)*6)
+		toy.rotation = .16*sin(clock*2.4)
 	if stamp_prop:
 		var slide := smoothstep(0,.65,clock-beat_start) if beat == 1 else float(beat > 1)
 		stamp_prop.position = Vector2(360 + 270*slide, 495 - 95*sin(slide*PI))

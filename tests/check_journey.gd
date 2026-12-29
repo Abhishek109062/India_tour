@@ -36,7 +36,7 @@ func _run() -> void:
 	menu._home()
 	await _settle()
 	_check(menu.primary.text.ends_with("PLAY") and menu.stage == 1, "Fresh play begins at Home Lane")
-	for id in range(1,41):
+	for id in range(1,Chapters.BOOK.size()*10+1):
 		_check(ResourceLoader.exists(Chapters.path(id)) and Chapters.STORY_LINES.has(id), "Stage %02d has a scene and a story" % id)
 	menu.records.set_value("best","1",2)
 	menu.records.set_value("tickets","1",true)
@@ -59,11 +59,12 @@ func _run() -> void:
 	menu._back()
 	await _settle()
 	await _click(menu.screen.get_node("Back"))
-	for id in range(1,41):
+	for id in range(1,Chapters.BOOK.size()*10+1):
 		if id == 21: _check(Chapters.next_stop(menu.records) == 21, "Old full saves continue at the wedding")
 		if id == 31: _check(Chapters.next_stop(menu.records) == 31, "30-stage saves continue at Lunch Break")
+		if id == 41: _check(Chapters.next_stop(menu.records) == 41, "40-stage saves continue on the rooftops")
 		menu.records.set_value("best",str(id),1)
-	_check(Chapters.BOOK.size() == 4 and Chapters.BOOK[3].short == "OFFICE", "Office chapter registered in BOOK")
+	_check(Chapters.BOOK.size() >= 5 and Chapters.BOOK[3].short == "OFFICE", "Office chapter registered in BOOK")
 	menu._home()
 	_check(menu.primary.text.ends_with("PLAY AGAIN") and menu.stage == 1, "Full completion offers replay without erasing records")
 	menu.records.clear()

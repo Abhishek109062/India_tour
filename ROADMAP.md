@@ -28,9 +28,9 @@ Each cycle runs research → plan → build → test → evaluate. Tick a box on
 - [x] Original music loop per chapter, with its own toggle
 
 ### Phase 2 · Stage kit and Chapter 5 · Kati Patang (41–50)
-- [ ] Reusable trap kit in which every trap carries its own memory, clue and autopilot
-- [ ] New verb: jump again in the air to glide on a kite
-- [ ] Ten rooftop stages
+- [x] Reusable trap kit in which every trap carries its own memory, clue and autopilot
+- [x] New verb: jump again in the air to glide on a kite
+- [x] Ten rooftop stages, with a sky that burns down to sunset
 
 ### Phase 3 · Chapter 6 · Baarish (51–60)
 - [ ] New verb: swim. The flood rises and falls

@@ -82,7 +82,8 @@ func _page(value: Page) -> void:
 		var mode := Art.View.TITLE if value == Page.HOME else (Art.View.MAP if value == Page.ROUTE else Art.View.INTRO)
 		art = Art.new(mode, value != Page.HOME and Chapters.BOOK[chapter].night,
 			value != Page.HOME and Chapters.BOOK[chapter].get("wedding", false),
-			value != Page.HOME and Chapters.BOOK[chapter].get("office", false))
+			value != Page.HOME and Chapters.BOOK[chapter].get("office", false),
+			"" if value == Page.HOME else Chapters.BOOK[chapter].get("theme", ""))
 		screen.add_child(art)
 	else:
 		shade = _rect(screen,Rect2(),Color("#0a1428df"))
@@ -222,7 +223,7 @@ func _start() -> void:
 	dialogue.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	primary = _button(screen,"Next","NEXT   →",Rect2(1032,611,210,70),_advance,GOLD)
 	var guide := _panel(Rect2(66,642,753,53))
-	_label(guide,"Drag the joystick to run     •     Swipe up to jump",Rect2(0,0,753,53),21)
+	_label(guide,Chapters.BOOK[chapter].get("controls", "Drag the joystick to run     •     Swipe up to jump"),Rect2(0,0,753,53),21)
 	_beat(0)
 
 func _beat(index: int) -> void:

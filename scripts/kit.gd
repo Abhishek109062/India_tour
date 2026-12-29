@@ -1,0 +1,211 @@
+extends "res://scripts/main.gd"
+## Stage kit for Chapters 5 onward. A chapter script lays out terrain and rigs
+## from left to right with a cursor. Each rig owns its clue, its changed form
+## and an autopilot hint. See STAGE_KIT.md.
+const Rigs = preload("res://scripts/kit_rigs.gd")
+const FLOOR := 600.0
+var rules := {}
+var rematch := {}
+var rigs: Array[Rigs.Rig] = []
+var saves: Array[Vector2] = []
+var saved := 0
+var cx := 0.0
+var cy := FLOOR
+var goal := Vector2.ZERO
+var gate: Node2D
+var gate_text: Label
+var ticket_at := Vector2.ZERO
+var chai_at := Vector2.INF
+var walls: Array[String] = []
+var wall_turn := 0
+var last_roof := FLOOR
+var roofs: Array[Vector3] = []
+var toy: Node2D
+var backdrop := ""
+var clock := 0.0
+
+# --- A chapter overrides these ---
+func _layout(_id: int) -> void: pass
+func _dress() -> void: pass
+func _world(_delta: float) -> void: pass
+func _room_reset() -> void: pass
+func _build_gate(_node: Node2D) -> void: pass
+func _ending() -> Array: return ["CHAPTER CLEARED!", "Bas. Done."]
+
+func _ready() -> void:
+	sky_sprite = GameFX.add_sky_backdrop(self, Color.WHITE, 1)
+	if not backdrop.is_empty():
+		sky_sprite.texture = load(backdrop)
+		sky_sprite.set_meta("base_height", 780.0)
+	_layout(street_number)
+	player.position = Vector2(150, FLOOR)
+	player.level_width = cx
+	player.exit_x = cx + 9999
+	player.fall_y = 790
+	player.z_index = 5
+	player.replay_on_jump = false
+	player.fell.connect(_on_fall)
+	player.died.connect(_complete_death)
+	player.exited.connect(_finish)
+	add_child(player)
+	camera.position = Vector2(640, 360)
+	add_child(camera)
+	gate = Node2D.new()
+	gate.position = goal
+	add_child(gate)
+	_build_gate(gate)
+	for rig in rigs:
+		if not rig.key.is_empty(): rules[rig.key] = [rig.mark, rig.quip, rig.plate]
+	_start_street(street_number, ticket_at)
+	_dress()
+	_reset_room()
+
+func chai_spot() -> Vector2:
+	return chai_at if chai_at != Vector2.INF else saves[-1] - Vector2(30, 0)
+
+# --- Terrain ---
+func solid(x: float, y: float, w: float, h: float, one_way := false) -> StaticBody2D:
+	var body := StaticBody2D.new()
+	body.position = Vector2(x, y)
+	var shape := CollisionShape2D.new()
+	var bounds := RectangleShape2D.new()
+	bounds.size = Vector2(w, h)
+	shape.position = bounds.size * .5
+	shape.shape = bounds
+	shape.one_way_collision = one_way
+	body.add_child(shape)
+	add_child(body)
+	return body
+
+func roof(w: float, y := cy) -> void:
+	cy = y
+	if y < last_roof - 8 and not rigs.is_empty() and not rigs[-1].lifts:
+		add_rig(Rigs.Step.new(), cx, y)
+	last_roof = y
+	var body := solid(cx, y, w, 900 - y)
+	var face := Rigs.Wall.new()
+	face.texture = load(walls[wall_turn % walls.size()])
+	face.size = Vector2(w, 900 - y)
+	body.add_child(face)
+	roofs.append(Vector3(cx, y, w))
+	cx += w
+
+## A gap after this roof. Wide ones need the chapter's own verb.
+func gap(w: float, wide := false) -> Rigs.Gap:
+	var rig := Rigs.Gap.new()
+	rig.width = w
+	rig.wide = wide
+	add_rig(rig, cx + 44, cy, tag("gap"))
+	cx += 44 + w
+	next_wall()
+	return rig
+
+func next_wall() -> void: wall_turn += 1
+
+func ledge(x: float, y: float, w: float) -> StaticBody2D:
+	var body := solid(x, y, w, 30, true)
+	var face := Rigs.Wall.new()
+	face.texture = load(walls[wall_turn % walls.size()])
+	face.size = Vector2(w, 42)
+	body.add_child(face)
+	return body
+
+func picture(file: String, x: float, bottom: float, z := 0, factor := 1.0) -> Sprite2D:
+	return GameFX.prop(self, file, x, bottom, factor, z)
+
+func add_rig(rig: Rigs.Rig, x: float, y := cy, key := "") -> Rigs.Rig:
+	rig.stage = self
+	rig.position = Vector2(x, y)
+	rig.key = key
+	if rig.mark == Vector2.ZERO: rig.mark = Vector2(x - 95, y)
+	rigs.append(rig)
+	add_child(rig)
+	rig.build()
+	return rig
+
+func tag(prefix: String) -> String:
+	var n := 0
+	for rig in rigs:
+		if rig.key.begins_with(prefix + "_"): n += 1
+	return "%s_%d" % [prefix, n]
+
+## Safe ground with a pennant. Everything after it starts out of reach.
+func save() -> void:
+	roof(170)
+	saves.append(Vector2(cx - 95, cy))
+	var flag := Rigs.Pennant.new()
+	flag.position = saves[-1] - Vector2(34, 0)
+	flag.name = "Pennant%d" % saves.size()
+	add_child(flag)
+
+func bonus(dx: float, up: float) -> void: ticket_at = Vector2(cx + dx, cy - up)
+
+func finish(w := 420.0) -> void:
+	roof(w)
+	goal = Vector2(cx - 150, cy)
+
+# --- Stage loop ---
+func _physics_process(delta: float) -> void:
+	if pause_open: return
+	if player.finished:
+		if story_time <= 0 and player.wants_jump() and street_number % Chapters.CHAPTER_SIZE == 0:
+			var next := Chapters.chapter(street_number) + 1
+			if next < Chapters.BOOK.size() and not Chapters.ulta: _open_browser(next)
+			else: Chapters.play(self, Chapters.BOOK[next - 1].first)
+		return
+	_follow_camera(player.position.x + 150)
+	if player.dying or player.entering or _tick_extras(delta): return
+	clock += delta
+	if saved < saves.size() and player.is_on_floor() and player.position.x >= saves[saved].x and absf(player.position.y - saves[saved].y) < 4:
+		player.spawn = saves[saved]
+		saved += 1
+		get_node("Pennant%d" % saved).wave = true
+	_world(delta)
+	for rig in rigs:
+		rig.tick(player, delta)
+		if player.dying: return
+	if player.is_on_floor() and absf(player.position.x - goal.x) < 30 and absf(player.position.y - goal.y) < 6:
+		player.begin_door_entry(goal - Vector2(0, 28))
+
+func blame(rig: Rigs.Rig, cause := "auto") -> void:
+	if rig.key.is_empty(): _start_death(rig.quip, cause)
+	else: _miss(rig.key, rig.mark, rig.quip, cause, rig.plate)
+
+func _on_fall() -> void:
+	if player.dying: return
+	var pick: Rigs.Rig = null
+	var best := INF
+	for rig in rigs:
+		var d := rig.fall_distance(player.position.x)
+		if d < best:
+			best = d
+			pick = rig
+	if pick: blame(pick, "fall")
+	else: _start_death("Gravity says hi!", "fall")
+
+func _reset_room() -> void:
+	clock = 0
+	for rig in rigs:
+		rig.alt = rematch.has(rig.key)
+		rig.age = -1
+		rig.reset()
+		if retry_clues.has(rig.key): retry_clues[rig.key].position.x = rig.mark.x
+	_room_reset()
+
+func _retry() -> void:
+	_begin_retry()
+	for key in retry_clues: rematch[key] = true
+	_reset_room()
+	player.respawn()
+
+func _finish() -> void:
+	_record_clear()
+	if street_number % Chapters.CHAPTER_SIZE != 0:
+		Chapters.play(self, street_number + 1)
+		return
+	GameFX.confetti($TouchControls, 80)
+	var index := Chapters.chapter(street_number)
+	var lines := _ending()
+	_show_story(lines[0], "%s\n%d / 10 bonus tickets punched" % [lines[1], Chapters.count(records, "tickets", index)])
+	message.text = "Swipe up or press Space for the next story." if index + 1 < Chapters.BOOK.size() else "Swipe up or press Space to replay this story."
+	story_layer.tree_exited.connect(message.show)
