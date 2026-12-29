@@ -379,3 +379,69 @@ func _build_gate(node: Node2D) -> void:
 	node.add_child(door)
 
 func _ending() -> Array: return ["KATI PATANG!", "Dadaji’s kite is home. Sunset can wait."]
+
+## Building blocks for Aaj Ka Chakkar.
+func _chunks() -> Array:
+	return [
+		[1, func():
+			birds(roll(280, 340))
+			roof(roll(540, 620))
+			gap(roll(140, 180))
+			roof(280)],
+		[1, func():
+			papads(5, [2], [1, 3])
+			roof(roll(260, 340))],
+		[1, func():
+			roof(120)
+			glide(roll(330, 380))
+			roof(320)],
+		[1, func():
+			falling(roll(320, 380))
+			roof(620)],
+		[2, func():
+			saree(190, 58)
+			roof(310)
+			roof(roll(340, 420), roll(330, 370))
+			glide(roll(360, 420))
+			roof(320, FLOOR)],
+		[2, func():
+			tank(60, 900)
+			roof(980)
+			gap(roll(150, 190))
+			roof(300)],
+		[2, func():
+			cooker(280, roll(0, 20) * .1)
+			roof(560)
+			gap(roll(150, 180))
+			roof(300)],
+		[2, func():
+			roof(160)
+			glide(roll(360, 400), true)
+			roof(340)],
+		[2, func():
+			papads(6, [1, 4], [2, 5])
+			falling(330, "chappal", "Nani never misses!")
+			roof(600)],
+		[3, func():
+			roof(200)
+			lift(roll(400, 460), 250)
+			roof(320, 290)
+			glide(roll(400, 440))
+			roof(340, FLOOR)],
+		[3, func():
+			rivals(980, 3, 1.25)
+			roof(1040)
+			gap(roll(160, 190))
+			roof(300)],
+		[3, func():
+			papads(5, [1, 3], [2, 4])
+			roof(200)
+			glide(roll(370, 410), true)
+			roof(340)],
+		[3, func():
+			cooker(280, roll(0, 20) * .1)
+			cooker(640, roll(0, 20) * .1)
+			roof(900)
+			gap(roll(170, 190))
+			roof(300)],
+	]

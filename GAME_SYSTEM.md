@@ -139,6 +139,20 @@ The station line draws on [Central Railway’s Mumbai division map](https://rb.i
 
 Current movement references are 300 px/s running speed, 980 px/s² gravity and a −470 px/s launch. The jump buffer is 0.10 s and edge grace is 0.067 s. At full speed a level-ground jump travels roughly 285 pixels. Leave a margin for thumb timing, elevation, moving surfaces and landing width. Verify the route in Godot. A change to shared movement affects every chapter.
 
+### Verbs from Chapter 5 on
+
+Each new chapter adds one movement verb to [player.gd](scripts/player.gd). All reuse the swipe-up gesture, so the controls never grow. A verb is off unless its stage turns it on.
+
+| Chapter | Verb | Player state |
+| --- | --- | --- |
+| Kati Patang | Jump again in the air and hold to glide | `can_glide` |
+| Baarish | Swim up with repeated jumps | `water_y`, `afloat()` |
+| Mela | Flip gravity, by light or by hat | `set_pull()`, `can_flip`, `flip_spent` |
+
+### Daily run
+
+[daily.gd](scripts/daily.gd) holds one run in `Daily.run`. Any scene that starts something else must leave it empty; `front.gd` does this for launches, Home and Chapters. Starting a run spends the day's counted attempt, so quitting cannot reroll it. A restart is practice.
+
 ### Sound effects
 
 The `GameSound` autoload in [game_sound.gd](scripts/game_sound.gd) owns ten reusable players on the Effects bus. Two slots stay available to important cues when ordinary sounds fill the other eight. Duplicate triggers are throttled by physics time, a limiter caps peaks, and physical sounds vary slightly in pitch. Keep signal pitches consistent. The mixer survives scene changes so a clear can finish ringing. Opening pause stops active effects. The volume and mute preference lives in `user://audio.cfg`, separate from records.

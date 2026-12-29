@@ -32,6 +32,12 @@ A `Rig` owns one trap. Give it `mark` (where the retry clue goes), `quip` (2–5
 
 Leave `key` empty for scenery and recoverable jokes, such as the monkey.
 
+## Lending a chapter to the daily run
+
+`_chunks()` returns `[tier, builder]` pairs. Tier 1 is gentle, 3 is late. A daily course draws ten in the order set by `Daily.TIERS`, with a checkpoint before each, so every chunk must start and end on plain ground at any height. Use `roll(low, high)` for every random choice; it reads the day's seed, so everyone gets the same course. If two rolls limit each other, such as a tide and the wall above it, derive one from the other. Add the chapter's first stage to `Daily.THEMES` and `NAMES`.
+
+Check at least 40 days in both forms: `play_kit.gd -- --daily 20816-20822`, then again with `--rematch`.
+
 ## Checking a stage
 
 `tests/play_kit.gd` clears any kit stage with player inputs, using each rig's `pilot()`. New stages need no route code. Run it plain, with `--rematch`, `--tickets` and `--gestures`; add `--stages 43-45` to narrow it. `tests/check_kit.gd` checks quiet first encounters, one clue and one change per missed trap, checkpoints that are safe to idle on, fall attribution and pause.

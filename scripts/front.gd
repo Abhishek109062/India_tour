@@ -2,6 +2,7 @@ extends CanvasLayer
 ## Entry scene and pausable chapter browser. Opening the map during play keeps
 ## the running level alive until the player actually chooses another journey.
 const Chapters = preload("res://scripts/chapters.gd")
+const Daily = preload("res://scripts/daily.gd")
 const FX = preload("res://scripts/game_fx.gd")
 const Art = preload("res://scripts/journey_art.gd")
 const Cast = preload("res://scripts/cast.gd")
@@ -132,7 +133,7 @@ func _skin(fill: Color, edge: Color, radius: int, depth: int) -> StyleBoxFlat:
 	return box
 
 func _paint(btn: Button, fill: Color, rounded := false) -> void:
-	var dark := fill == GOLD or fill == PAPER or fill == MINT
+	var dark := fill in [GOLD,PAPER,MINT,PINK]
 	var radius := 52 if rounded else 9
 	btn.add_theme_stylebox_override("normal",_skin(fill,INK,radius,5))
 	btn.add_theme_stylebox_override("hover",_skin(fill.lightened(.09),INK,radius,5))
@@ -201,10 +202,16 @@ func _home() -> void:
 	primary = _button(screen,"Play",title,Rect2(157,415,412,87),_start,GOLD,32)
 	_button(screen,"Chapters","CHAPTERS",Rect2(157,519,198,78),_route.bind(stage),TEAL,23)
 	_button(screen,"Cast","CAST",Rect2(371,519,198,78),_cast,TEAL,23)
+	var file := Daily.load_file()
+	var streak := Daily.streak(file, Daily.today())
+	_button(screen,"Daily","AAJ KA CHAKKAR   •   %s%s" % [Daily.status(file, Daily.today()), "   •   %d DAYS" % streak if streak > 1 else ""],Rect2(157,613,412,58),func():
+		if leaving: return
+		leaving = true
+		Daily.begin(self),PINK,18)
 
 func _start() -> void:
 	from_route = page == Page.ROUTE
-	if level and level.street_number == stage and not level.player.finished and remix == Chapters.ulta:
+	if level and level.street_number == stage and not level.player.finished and remix == Chapters.ulta and Daily.run.is_empty():
 		_resume()
 		return
 	if remix:
@@ -251,6 +258,7 @@ func _process(delta: float) -> void:
 func _launch(id: int) -> void:
 	if leaving: return
 	leaving = true
+	Daily.run = {}
 	Chapters.ulta = remix
 	Chapters.play(self,id)
 
@@ -370,7 +378,7 @@ func _select(id: int) -> void:
 		_label(stub,title,Rect2(at + Vector2(25,-4),Vector2(118,26)),15,INK if medals[i] else Color("#8b7a5c"),true)
 	var text := "REPLAY" if records.has_section_key("best",str(stage)) else "PLAY"
 	if remix: text = "ULTA"
-	if level and level.street_number == stage and not level.player.finished and remix == Chapters.ulta: text = "RESUME"
+	if level and level.street_number == stage and not level.player.finished and remix == Chapters.ulta and Daily.run.is_empty(): text = "RESUME"
 	primary = _button(stub,"Board",text + "    ▶",Rect2(920,557,260,77),_start,GOLD,26)
 
 func _pause() -> void:
@@ -381,20 +389,22 @@ func _pause() -> void:
 	_sound_controls(false)
 	var panel := _panel(Rect2(200,122,880,507))
 	_label(screen,"Drag the joystick to run     •     Swipe up to jump     •     Lift to stop",Rect2(160,646,960,51),21)
-	_label(panel,"CHAPTER %02d    /    %s" % [chapter+1,Chapters.BOOK[chapter].title.to_upper()],Rect2(0,28,880,42),20,GOLD)
-	_label(panel,"%02d    %s" % [stage,Chapters.STORY_LINES[stage][0]],Rect2(0,73,880,65),38)
-	_label(panel,Chapters.STORY_LINES[stage][1],Rect2(0,144,880,46),21)
+	var daily := not Daily.run.is_empty()
+	_label(panel,"CHAPTER %02d    /    %s" % [chapter+1,Chapters.BOOK[chapter].title.to_upper()] if not daily else "TODAY    /    %s" % Daily.NAMES[Daily.run.stage],Rect2(0,28,880,42),20,GOLD)
+	_label(panel,"%02d    %s" % [stage,Chapters.STORY_LINES[stage][0]] if not daily else "AAJ KA CHAKKAR",Rect2(0,73,880,65),38)
+	_label(panel,Chapters.STORY_LINES[stage][1] if not daily else "Three cups. One course. Stand still for a refill.",Rect2(0,144,880,46),21)
 	_rect(panel,Rect2(50,208,780,2),SLATE)
 	var best := str(records.get_value("best",str(stage),"—"))
 	var stats := "ATTEMPT   %d        /        BEST   %s        /        TICKET   %s" % [level.attempt,best,"PUNCHED" if level.punch.collected else "0 / 1"]
+	if daily: stats = "%d   CUPS LEFT        /        %d / %d   CLEARED" % [level.cups,level.saved,Daily.CHUNKS]
 	_label(panel,stats,Rect2(0,218,880,66),22,MINT)
 	primary = _button(panel,"Resume","▶   RESUME",Rect2(52,302,377,77),_resume,GOLD,26)
 	_button(panel,"Chapters","CHAPTERS",Rect2(451,302,377,77),_route.bind(stage),TEAL)
 	_button(panel,"Home","TITLE SCREEN",Rect2(52,399,377,68),_quit_to_home)
-	if level.show_test_menu and OS.is_debug_build():
+	if not daily and level.show_test_menu and OS.is_debug_build():
 		_button(panel,"Tests","TEST STAGES",Rect2(451,399,377,68),_tests.bind(chapter),SLATE,19)
 	else:
-		_button(panel,"Restart","RESTART STAGE",Rect2(451,399,377,68),_launch.bind(stage))
+		_button(panel,"Restart","RESTART STAGE" if not daily else "PRACTICE AGAIN",Rect2(451,399,377,68),_launch.bind(stage) if not daily else Daily.begin.bind(self,Daily.run.get("seed",0)))
 
 func _cast(index := -1) -> void:
 	if index < 0:
@@ -462,6 +472,7 @@ func _resume() -> void:
 
 func _quit_to_home() -> void:
 	leaving = true
+	Daily.run = {}
 	get_tree().change_scene_to_file.call_deferred(Chapters.HOME)
 
 func _back() -> void:

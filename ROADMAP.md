@@ -41,3 +41,30 @@ Each cycle runs research → plan → build → test → evaluate. Tick a box on
 - [x] Ten fairground stages with a giant wheel to ride
 
 ### Phase 5 · Evaluate, fix, plan cycle 2
+- [x] Every stage and route test green; new chapters rendered at phone aspect and reviewed
+- [x] Fixed what the bots and renders exposed: rafts, sinking platforms, short ceilings, tide and wall heights
+
+**What the evaluation found.** The three new verbs carry their chapters. The weak spot is what happens after a chapter is cleared: medals and Ulta replay the same rooms, and a known trap is a solved one. Cycle 2 starts there.
+
+## Cycle 2 · What the research said
+
+| Finding | Source | What we do with it |
+| --- | --- | --- |
+| A daily run works because everyone faces the same course and it expires. | [Game Developer, the 24-hour ticket](https://gamedeveloper.com/design/the-24-hour-ticket-examining-daily-runs-) | One course per calendar day. The first run is the one that counts. |
+| A single attempt changes how carefully people play. | [Game Developer on Spelunky](https://gamedeveloper.com/design/the-understated-genius-of-the-i-spelunky-i-daily-challenge) | Three cups of chai as lives, one refill. Later runs are practice. |
+| Handmade pieces joined by a generator keep authored quality. | [Game Developer on Dead Cells](https://www.gamedeveloper.com/design/building-the-level-design-of-a-procedurally-generated-metroidvania-a-hybrid-approach-) | Courses draw from handmade chunks in a fixed order of difficulty. |
+
+## Cycle 2 · Plan
+
+### Phase 6 · Aaj Ka Chakkar, the daily run
+- [x] Seeded courses from the traps of Chapters 5–7
+- [x] Cups, refill, score, best and streak, kept on the device
+- [x] Title button, in-run HUD, pause page and end card
+- [x] Bots clear the next 40 days, fresh and changed
+
+### Phase 7 · Chapter 8 · Lights, Camera, Panga (71–80)
+- [ ] New verb: shout CUT in mid-air and the set freezes while you keep moving
+- [ ] Ten film-set stages, with a stunt double and scenery that is only paint
+- [ ] Daily chunks from the new chapter
+
+### Phase 8 · Evaluate, fix, plan cycle 3

@@ -3,6 +3,7 @@ extends "res://scripts/main.gd"
 ## from left to right with a cursor. Each rig owns its clue, its changed form
 ## and an autopilot hint. See STAGE_KIT.md.
 const Rigs = preload("res://scripts/kit_rigs.gd")
+const Daily = preload("res://scripts/daily.gd")
 const FLOOR := 600.0
 var rules := {}
 var rematch := {}
@@ -32,6 +33,8 @@ var lids: Array[Vector2] = []
 
 # --- A chapter overrides these ---
 func _layout(_id: int) -> void: pass
+## Daily-run chunks as [tier, callable]. Each starts on safe ground near FLOOR.
+func _chunks() -> Array: return []
 func _dress() -> void: pass
 func _world(_delta: float) -> void: pass
 func _room_reset() -> void: pass
@@ -43,7 +46,9 @@ func _ready() -> void:
 	if not backdrop.is_empty():
 		sky_sprite.texture = load(backdrop)
 		sky_sprite.set_meta("base_height", 780.0)
-	_layout(street_number)
+	daily = not Daily.run.is_empty()
+	if daily: _build_daily()
+	else: _layout(street_number)
 	player.position = Vector2(150, FLOOR)
 	player.level_width = cx
 	player.exit_x = cx + 9999
@@ -67,6 +72,7 @@ func _ready() -> void:
 	_start_street(street_number, ticket_at)
 	_dress()
 	_reset_room()
+	if daily: _open_daily()
 
 func chai_spot() -> Vector2:
 	return chai_at if chai_at != Vector2.INF else saves[-1] - Vector2(30, 0)
@@ -188,6 +194,14 @@ func finish(w := 420.0) -> void:
 # --- Stage loop ---
 func _physics_process(delta: float) -> void:
 	if pause_open: return
+	if player.finished and daily:
+		if story_time > 0: return
+		message.show()
+		message.text = "Swipe up or press Space to go home."
+		if player.wants_jump():
+			Daily.run = {}
+			get_tree().change_scene_to_file.call_deferred(Chapters.HOME)
+		return
 	if player.finished:
 		if story_time <= 0 and player.wants_jump() and street_number % Chapters.CHAPTER_SIZE == 0:
 			var next := Chapters.chapter(street_number) + 1
@@ -205,6 +219,12 @@ func _physics_process(delta: float) -> void:
 		player.spawn = saves[saved]
 		saved += 1
 		get_node("Pennant%d" % saved).wave = true
+		if daily: _pass_chunk()
+	if daily and extras.had_chai and not refilled:
+		# Standing still for chai is worth a cup.
+		refilled = true
+		cups = mini(Daily.CUPS, cups + 1)
+		cup_board.update(cups, saved)
 	_world(delta)
 	for rig in rigs:
 		rig.tick(player, delta)
@@ -239,12 +259,21 @@ func _reset_room() -> void:
 	_room_reset()
 
 func _retry() -> void:
+	if daily:
+		cups -= 1
+		cup_board.update(cups, saved)
+		if cups <= 0:
+			_end_daily(false)
+			return
 	_begin_retry()
 	for key in retry_clues: rematch[key] = true
 	_reset_room()
 	player.respawn()
 
 func _finish() -> void:
+	if daily:
+		_end_daily(true)
+		return
 	_record_clear()
 	if street_number % Chapters.CHAPTER_SIZE != 0:
 		Chapters.play(self, street_number + 1)
@@ -255,3 +284,53 @@ func _finish() -> void:
 	_show_story(lines[0], "%s\n%d / 10 bonus tickets punched" % [lines[1], Chapters.count(records, "tickets", index)])
 	message.text = "Swipe up or press Space for the next story." if index + 1 < Chapters.BOOK.size() else "Swipe up or press Space to replay this story."
 	story_layer.tree_exited.connect(message.show)
+
+# --- Aaj Ka Chakkar ---
+var daily := false
+var cups := Daily.CUPS
+var refilled := false
+var cup_board: Control
+var day_file := ConfigFile.new()
+var dice := RandomNumberGenerator.new()
+
+## A multiple of ten between two values, from the day's dice.
+func roll(low: int, high: int) -> int: return low + dice.randi_range(0, (high - low) / 10) * 10
+
+func _build_daily() -> void:
+	dice.seed = hash("chakkar-%d" % Daily.run.seed)
+	roof(640)
+	var last := -1
+	var all := _chunks()
+	for tier in Daily.TIERS:
+		var choices := []
+		for i in all.size():
+			if all[i][0] == tier and i != last: choices.append(i)
+		last = choices[dice.randi_range(0, choices.size() - 1)]
+		all[last][1].call()
+		roof(170, FLOOR)
+		save()
+	finish(560)
+	ticket_at = Vector2(-900, -900)
+	chai_at = saves[4] - Vector2(30, 0)
+
+func _open_daily() -> void:
+	# Restarting from the pause page reuses the course, but only as practice.
+	if Daily.run.live: Daily.run.practice = true
+	Daily.run.live = true
+	punch.hide()
+	day_file = Daily.load_file()
+	cup_board = preload("res://scripts/cups.gd").new()
+	$TouchControls.add_child(cup_board)
+	_notify_player("PRACTICE RUN" if Daily.run.practice else "AAJ KA CHAKKAR")
+
+func _pass_chunk() -> void:
+	cup_board.update(cups, saved)
+	Daily.reached(day_file, saved)
+
+func _end_daily(won: bool) -> void:
+	player.finished = true
+	player.velocity = Vector2.ZERO
+	if won: GameFX.confetti($TouchControls, 80)
+	GameFX.play(self, "victory" if won else "wah", -5)
+	var notes := "Practice run. Today’s score stands." if Daily.run.practice else "Streak: %d day%s. New course tomorrow." % [Daily.streak(day_file, Daily.run.seed), "" if Daily.streak(day_file, Daily.run.seed) == 1 else "s"]
+	_show_story("CHAKKAR COMPLETE!" if won else "CHAI KHATAM!", "%d / %d cleared\n%s" % [saved, Daily.CHUNKS, notes])

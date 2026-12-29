@@ -3,6 +3,7 @@ extends SceneTree
 ## says how a careful player passes it, so new stages need no new route.
 ## -- --rematch plays every changed form. -- --stages 43-45 plays only those.
 const Chapters = preload("res://scripts/chapters.gd")
+const Daily = preload("res://scripts/daily.gd")
 var route := preload("res://tests/route_input.gd").new()
 var records := ConfigFile.new()
 var args := OS.get_cmdline_user_args()
@@ -21,7 +22,15 @@ var ticket := false
 var plain := false
 var waiting := false
 
+## -- --daily 1-20 plays the daily courses of days 1 to 20 instead of the stages.
+var daily := args.has("--daily")
+
 func _initialize() -> void:
+	Daily.save_records = false
+	if daily:
+		var days := args[args.find("--daily") + 1].split("-")
+		first = int(days[0])
+		last = int(days[1])
 	if args.has("--stages"):
 		var span := args[args.find("--stages") + 1].split("-")
 		first = int(span[0])
@@ -37,7 +46,11 @@ func _open(id: int, again := false) -> void:
 	waiting = true
 	# The game may already be on its way there.
 	for i in 3: await process_frame
-	if again or not current_scene or current_scene.get("street_number") != id:
+	if daily:
+		Daily.run = {"seed":id, "stage":Daily.theme(id), "practice":true, "live":false}
+		change_scene_to_file(Chapters.path(Daily.run.stage))
+		for i in 3: await process_frame
+	elif again or not current_scene or current_scene.get("street_number") != id:
 		change_scene_to_file(Chapters.path(id))
 		for i in 3: await process_frame
 	level = current_scene
@@ -128,7 +141,7 @@ func _close(problem: String) -> void:
 			return
 		plain = false
 		if ticket: problem = ""
-	var name: String = Chapters.STORY_LINES[stage][0]
+	var name: String = Daily.NAMES[Daily.theme(stage)] if daily else Chapters.STORY_LINES[stage][0]
 	waiting = true
 	if problem.is_empty(): print("PASS  Stage %d %s cleared in %.1fs, ticket=%s" % [stage, name, ticks / 60.0, ticket])
 	else:

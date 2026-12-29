@@ -303,7 +303,9 @@ class Cycle extends Rig:
 		var x := p.position.x - position.x + span * .5
 		if x < -80 or x > -16 or absf(p.position.y - position.y) > 260: return
 		var need := (span + 90) / 300.0 + .12
-		if on() or period - t() < need: plan.drive = 0
+		# A hopper needs a moment to clear head height, and comes down as slowly.
+		var edge := .14 if style == "frog" else 0.0
+		if on() or t() < _quiet() + edge or period - t() < need + edge: plan.drive = 0
 	func _draw() -> void:
 		var quiet := hold + (.3 if alt else 0.0)
 		var wait := clampf((t() - quiet) / (period - quiet), 0, 1)

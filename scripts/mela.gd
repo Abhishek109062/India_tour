@@ -410,3 +410,90 @@ func _build_gate(node: Node2D) -> void:
 	node.add_child(door)
 
 func _ending() -> Array: return ["GOLU MIL GAYA!", "Golu says you were the lost one."]
+
+## Building blocks for Aaj Ka Chakkar. The hat and the purple light never mix.
+func _chunks() -> Array:
+	var chunks := [
+		[1, func():
+			horse(roll(260, 320), roll(0, 20) * .1)
+			roof(560)],
+		[1, func():
+			balloons(5, [2], [1, 3])
+			roof(300)],
+		[1, func():
+			spark(roll(300, 340))
+			roof(560)
+			gap(roll(140, 180))
+			roof(280)],
+		[2, func():
+			roller("bike" if has_hat() else "dodgem", 50, 900)
+			roof(980)],
+		[2, func():
+			balloons(6, [1, 4], [2, 5])
+			matka(340)
+			roof(620)],
+		[2, func():
+			wheel()
+			roof(360)],
+		[3, func():
+			cards(980, 3, 1.25)
+			roof(1040)
+			gap(roll(160, 190))
+			roof(300)],
+		[3, func():
+			wheel()
+			roof(320)
+			fire(260, roll(0, 20) * .1)
+			roof(560)],
+	]
+	if has_hat():
+		chunks.append_array([
+			[1, func():
+				roof(300)
+				over(roll(440, 520))
+				roof(660)],
+			[2, func():
+				roof(420)
+				hurdle(100)
+				roof(780)],
+			[3, func():
+				roof(300)
+				over(1000, 420, true)
+				lid(720)
+				lid_gap(roll(140, 170))
+				lid(880)
+				roof(700)],
+			[3, func():
+				roof(300)
+				over(1000)
+				fire(-900, roll(0, 20) * .1, true)
+				roof(700)],
+		])
+	else:
+		chunks.append_array([
+			[1, func():
+				roof(260)
+				upside(roll(480, 560))
+				lid(1080)
+				roof(420)],
+			[2, func():
+				roof(260)
+				upside(900)
+				lid(520)
+				lid_gap(roll(140, 170))
+				lid(720)
+				roof(420)],
+			[3, func():
+				roof(260)
+				upside(1000)
+				lid(400)
+				roller("dodgem", 0, 860, true, -260)
+				lid(1160)
+				roof(420)],
+			[3, func():
+				roof(300)
+				upside(roll(480, 560), 260, 150, 5.0, 3.7)
+				lid(1120)
+				roof(420)],
+		])
+	return chunks

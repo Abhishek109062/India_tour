@@ -477,3 +477,63 @@ func _build_gate(node: Node2D) -> void:
 	if street_number == 60: GameFX.make_pill_label(node, "PAPA’S OFFICE", -90, -168, 180, 36, 18)
 
 func _ending() -> Array: return ["TIFFIN DELIVERED!", "Papa had vada pav already. It’s yours."]
+
+## Building blocks for Aaj Ka Chakkar.
+func _chunks() -> Array:
+	return [
+		[1, func():
+			pool(roll(420, 540))
+			roof(320)],
+		[1, func():
+			jet(roll(280, 340))
+			roof(560)
+			gap(roll(140, 180))
+			roof(280)],
+		[1, func():
+			frog(roll(260, 320), roll(0, 20) * .1)
+			roof(560)],
+		[1, func():
+			falling(roll(320, 380))
+			roof(640)],
+		[2, func():
+			pool(600)
+			manhole(roll(240, 300))
+			roof(320)],
+		[2, func():
+			pool(640)
+			wire(roll(290, 330), roll(0, 30) * .1)
+			roof(320)],
+		[2, func():
+			# The wall is exactly as high as this tide can lift.
+			var rise := roll(190, 220)
+			tide(430, rise)
+			roof(360, FLOOR - rise)
+			roof(320, FLOOR)],
+		[2, func():
+			taxi(50, 900)
+			roof(980)],
+		[2, func():
+			roof(160)
+			windy(roll(160, 180))
+			roof(420)],
+		[3, func():
+			roof(160)
+			raft(roll(560, 620), roll(500, 600), 4.1)
+			roof(360, FLOOR)],
+		[3, func():
+			bijli(980, 3, 1.25)
+			roof(1040)
+			gap(roll(160, 190))
+			roof(300)],
+		[3, func():
+			pool(980)
+			wire(700, roll(0, 30) * .1)
+			manhole(roll(280, 320))
+			roof(320)],
+		[3, func():
+			moss(0, 260)
+			roof(360)
+			windy(roll(170, 185))
+			frog(roll(320, 360), roll(0, 20) * .1)
+			roof(640)],
+	]

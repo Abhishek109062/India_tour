@@ -25,7 +25,7 @@ The shared guide defines the design for all stories. This handoff tracks the cur
 **Current source** uses a joystick and includes the wedding. [Wedding captures](WEDDING.md#verification) show the current controls. **Signed APK 0.1.1** and earlier street and railway captures still use screen-half controls and cover the first 20 stages. No new APK was exported. Mobile testing of the joystick and Chapter 3 is pending.
 
 - Open `project.godot` and run the project for [the title screen](builds/gestures/title.png). The entry is `scenes/front.tscn`. Running `scenes/main.tscn` directly still opens Home Lane. Landscape expands from a 1280 × 720 reference canvas. Wider phones see more of each level. The renderer is Compatibility.
-- **Play** opens [Didi’s call at the chai stall](builds/gestures/intro.png). The dialogue advances automatically. Next moves ahead one beat and Skip starts the stage. **Continue** finds the earliest uncleared stop across all three stories. **Play Again** appears once all 30 are cleared. Banked scores survive replay.
+- **Play** opens [Didi’s call at the chai stall](builds/gestures/intro.png). The dialogue advances automatically. Next moves ahead one beat and Skip starts the stage. **Continue** finds the earliest uncleared stop across all stories. **Play Again** appears once all of them are cleared. Banked scores survive replay.
 - **Chapters** opens [The Forgotten Ticket](builds/gestures/route.png), [Last Local](builds/journey/rail.png) or [Joota Chupai](builds/wedding/redesign/map.png). Switch stories with the arrows. Select any stop to see the story, best attempt count and banked ticket. Press Play or Replay to enter. [Example with sample progress](builds/journey/progress.png)
 - **Drag the lower-left joystick to move.** A short drag walks, a full drag runs and releasing stops steering. **Swipe up to jump** with either thumb. Lower your thumb between jumps. A swipe outside the joystick can jump in place.
 - On desktop, use A/D or the arrows, Space and Escape. You can also drag the joystick with a mouse and swipe upward. Gesture instructions appear in the intro and on pause. [Bazaar at 1386 × 640](builds/gestures/bazaar.png) · [Blackout](builds/gestures/stage-09.png) · [Parcel Lift](builds/gestures/stage-13.png)
@@ -66,6 +66,8 @@ The trap screenshots below illustrate earlier builds with the old HUD. Use the c
 | Cast | `cast.gd`, wardrobe page | Ten characters unlocked by tickets, or by finishing a chapter in Ulta. Art only; everyone handles the same. |
 | Music | `game_music.gd`, `tools/audio/compose.py` | One original loop per chapter on its own bus, with a toggle at home and on pause. |
 
+| Aaj Ka Chakkar | `daily.gd`, `cups.gd`, `_build_daily()` in `kit.gd` | One course per calendar day: ten handmade chunks, three cups of chai as lives, one refill for standing still. The first run counts; later ones are practice. Scores, best and streak live in `user://chakkar.cfg`. Stage records are never touched. |
+
 Generated art comes from `tools/art/*.py`, so it can be rebuilt or extended.
 
 ## Decisions to preserve
@@ -98,6 +100,8 @@ Generated art comes from `tools/art/*.py`, so it can be rebuilt or extended.
 | Art and audio | `assets/environments/street/`, `assets/references/generated-street-spritesheet.png`, `assets/sounds/` |
 
 ## Verification and build
+
+**Aaj Ka Chakkar (29 December 2026).** On Windows with Godot 4.8, `check_daily.gd` passed 19 checks headless and bots cleared every daily course for the next 40 days, fresh and with every trap changed. All other suites passed again. The title button, cups, pause page and end card were rendered on desktop at 1386 × 640. No Android build or physical-phone check. Several Godot processes at once can run out of memory; a crash that logs `Parameter "mem" is null` is the machine, not the game.
 
 **Kati Patang, Baarish, Mela and the replay systems (29 December 2026).** On Windows with Godot 4.8, all suites passed headless: the earlier chapters' checks and routes, `check_extras.gd`, `check_kit.gd`, and `play_kit.gd` fresh, changed, ticket-seeking and with simulated touches. Title, map, intro, wardrobe and samples of every chapter were rendered on desktop at 1386 × 640. Music was checked by measurement only (level, peaks, loop seam); nobody has listened to it yet. No Android build or physical-phone check.
 
@@ -142,6 +146,8 @@ GODOT="$HOME/Downloads/Godot.app/Contents/MacOS/Godot"
 "$GODOT" --headless --fixed-fps 60 --script tests/play_kit.gd
 "$GODOT" --headless --fixed-fps 60 --script tests/play_kit.gd -- --rematch
 "$GODOT" --headless --fixed-fps 60 --script tests/play_kit.gd -- --tickets
+"$GODOT" --headless --fixed-fps 60 --script tests/check_daily.gd
+"$GODOT" --headless --fixed-fps 60 --script tests/play_kit.gd -- --daily 20816-20822
 "$GODOT" --headless --resolution 1386x640 --fixed-fps 60 --script tests/play_office.gd -- --gestures
 "$GODOT" --headless --resolution 1386x640 --fixed-fps 60 --script tests/play_office.gd -- --gestures --rematch
 ```
