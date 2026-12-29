@@ -1,62 +1,156 @@
-# India: Hard Mode — handoff for the next agent
+# India: Hard Mode — project handoff
 
-Project folder: `/Users/abhishekkumar/Documents/Codex/indis_hard`
+Updated 26 December 2026 · Godot 4.8 · GDScript · Android first
 
-## Goal and decisions
+**Four playable stories, 40 stages, 40 optional tickets in source.** Each story has ten stages. [Joota Chupai](WEDDING.md) follows Last Local, and [Lunch Break](OFFICE.md) follows Joota Chupai. Stages 41–50 are open for a future story.
 
-Build an original, humorous 2D puzzle platformer about everyday Indian situations. The chosen combination is adaptive traps that remember attempts, misleading game elements, and Indian settings and dialogue. Release targets are Android and iOS only, with Android first. The engine is Godot 4 with GDScript, landscape orientation, and touch controls. Keep every trap escapable. The game should be visually distinct from Level Devil, which served only as a genre reference.
+[Signed Android release APK · 0.1.1](builds/india-hard-mode-0.1.1-release.apk) · [Street guide](STREET_STORY.md) · [Railway guide and screenshots](RAILWAY.md) · [Original visual reference](assets/references/gameplay-concept.png)
 
-The user's three-panel concept image is at `assets/references/gameplay-concept.png`. The agreed look is simple, readable pixel art with a small blue-shirted character, dark outlines, peach street palette, teal accents, and yellow exit signs. The full original chat was imported into `GAME_CONCEPT_ANALYSIS.md`, and `GAME_BRIEF.md` summarizes its design decisions. `FORGEGUI_PROMPTS.md` contains the earlier asset plan.
+## Read this before changing a chapter
 
-## Current implementation
+The game is about a familiar errand going wrong in a way the player thinks they can predict. **Let players discover the trap, remember what caught them, then surprise them once more.** Give them a reliable way to win. The same principle applies to every setting.
 
-`project.godot` and `scenes/main.tscn` form a runnable Godot project. `scripts/main.gd` builds Street 01 at runtime. `scripts/player.gd` handles the player. `scripts/touch_button.gd` handles left, right, and jump touch buttons. Keyboard controls use A/D or arrow keys and Space. The project uses a 1280 × 720 viewport.
+| If you are… | Start with |
+| --- | --- |
+| Taking over the project | [Agent instructions](AGENTS.md) and the current status below |
+| Designing traps, writing gameplay or checking a retry | [Shared game design and systems](GAME_SYSTEM.md), especially [trap memory](GAME_SYSTEM.md#trap-memory) |
+| Planning a new story | [Ten-stage chapter template](CHAPTER_TEMPLATE.md) and the [difficulty progression](GAME_SYSTEM.md#build-difficulty-across-ten-stages) |
+| Building a new stage, hurdle, trap or ragebait line | [Level & trap generation template](LEVEL_TEMPLATE.md) (physics budget, 10 archetypes, ragebait copy rules, blueprint and GDScript pattern) |
+| Comparing intended behaviour with the current build | [Implementation status](GAME_SYSTEM.md#implementation-status) and [verification commands](#verification-and-build) |
 
-Street 01 is a 3,600-pixel scrolling road. The camera follows the player. There are three pothole gaps at x=495–655, 1490–1660, and 2540–2730. Each starts covered and opens on a different trigger. The first opens before arrival, the second cracks underfoot with time to jump away, and the third opens close to the edge. A fall resets the player, increases an attempt counter, and leaves seen cracks visible as clues. The road remains solvable. Reaching the exit makes the player move into the doorway and shrink before the completion message. When the gate animation finishes, Street 02 loads automatically. Street 02 introduces moving auto-rickshaws, then mixes them with a pothole.
+The shared guide defines the design for all stories. This handoff tracks the current build. The chapter guides describe individual routes. Use the [asset prompts](FORGEGUI_PROMPTS.md) for art references.
 
-The player uses frames from `assets/references/generated-street-spritesheet.png` for idle, running, jumping, and falling. The street uses `assets/environments/street/street-background-concept.png`. The chai stall and exit are cropped from the sheet. A streetlight and tree use separate PNGs. The auto now uses a wider region of the original sheet because the earlier `auto-grounded.png` crop cut off its roof. The door has an `EXIT` label on its sign. The user's latest screenshots showed a buried streetlight base and clipped auto, which prompted the current placement changes.
+## Start here
 
-## Verification and current visual caveat
+**Current source** uses a joystick and includes the wedding. [Wedding captures](WEDDING.md#verification) show the current controls. **Signed APK 0.1.1** and earlier street and railway captures still use screen-half controls and cover the first 20 stages. No new APK was exported. Mobile testing of the joystick and Chapter 3 is pending.
 
-Godot is available at `~/Downloads/Godot.app/Contents/MacOS/Godot`. The long street, three jumps, camera bounds, and door completion were previously exercised with Godot headless. The most recent streetlight and auto alignment edits loaded without a script error. Their final appearance has **not yet been visually confirmed** in the running game. The user should see the full auto roof, grounded wheels, and streetlight base resting on the road. Godot headless cannot capture a rendered screenshot on this machine because its dummy renderer has no viewport texture.
+- Open `project.godot` and run the project for [the title screen](builds/gestures/title.png). The entry is `scenes/front.tscn`. Running `scenes/main.tscn` directly still opens Home Lane. Landscape expands from a 1280 × 720 reference canvas. Wider phones see more of each level. The renderer is Compatibility.
+- **Play** opens [Didi’s call at the chai stall](builds/gestures/intro.png). The dialogue advances automatically. Next moves ahead one beat and Skip starts the stage. **Continue** finds the earliest uncleared stop across all three stories. **Play Again** appears once all 30 are cleared. Banked scores survive replay.
+- **Chapters** opens [The Forgotten Ticket](builds/gestures/route.png), [Last Local](builds/journey/rail.png) or [Joota Chupai](builds/wedding/redesign/map.png). Switch stories with the arrows. Select any stop to see the story, best attempt count and banked ticket. Press Play or Replay to enter. [Example with sample progress](builds/journey/progress.png)
+- **Drag the lower-left joystick to move.** A short drag walks, a full drag runs and releasing stops steering. **Swipe up to jump** with either thumb. Lower your thumb between jumps. A swipe outside the joystick can jump in place.
+- On desktop, use A/D or the arrows, Space and Escape. You can also drag the joystick with a mouse and swipe upward. Gesture instructions appear in the intro and on pause. [Bazaar at 1386 × 640](builds/gestures/bazaar.png) · [Blackout](builds/gestures/stage-09.png) · [Parcel Lift](builds/gestures/stage-13.png)
+- **Pause → Chapters** keeps the current run alive while browsing. Return with Back and Resume, or select the active stop and press Resume. Starting another stage or returning to the title ends that run. [Pause and sound controls](builds/gestures/pause.png) include mute and 10% volume steps. [Sound preview](builds/sound-preview/India-Hard-Mode-SFX.mp3)
+- **Pause → Test Stages** opens the [developer grid](builds/journey/tests.png) in debug builds with `show_test_menu` enabled. Pick a stage to start fresh and bypass the intro. Release builds show Restart Stage in that spot.
+- Swipe up or press Space after the Stage 10 end card to open [the Last Local intro](builds/journey/intro-rail.png) and Stage 11. After Stage 20, the same gesture opens [the wedding intro](builds/wedding/intro.png). After the Stage 30 photo and end card, it replays Stage 21 directly.
 
-The streetlight is drawn with z-index 1 so its base appears in front of the road edge. The auto uses `Rect2(1200, 780, 305, 215)` from the original sprite sheet, scaled to 0.7 and placed at x=1130. The tree uses `tree-grounded.png` at x=2190 with an eight-pixel road overlap. These are the first values to inspect if the user reports more placement issues. The ground is drawn after most props, so it can cover their bottoms.
+**Workspace caution.** At this handoff, several playable scenes, scripts, assets and tests are untracked, including Stages 07–30. A fresh checkout alone will be incomplete. Check `git status --short` before moving the project and preserve the working files. The APK and local `export_presets.cfg` are ignored by Git. Keep signing credentials private.
 
-The generated sprite sheet has some transparency and glow. Cropped pose files under `assets/characters/player/poses/` are concept crops; the live player currently reads the sheet directly. The street background was regenerated without a floating foreground tree. Some concept assets may still need cleanup before production use.
+## What we built
 
-## Next work
+| Story | Goal | How the challenge develops |
+| --- | --- | --- |
+| [01–10 · The Forgotten Ticket](STREET_STORY.md) | Get Didi's forgotten train ticket to Central Station. | Start with one hidden pothole. Add reversing autos, a folding road, a gap that predicts a landing, shutters, a mirror shortcut and misleading signals. Street 09 is a blackout with a single overhead light. Street 10 combines the tricks at the station. |
+| [11–20 · Last Local](RAILWAY.md) | Catch the last train home after Didi leaves. | Climb runaway and alternating steps, ride a lift with a fake stop, dodge swinging luggage and double back after a platform change. A pursuing shadow leads into four harder stages. |
+| [21–30 · Joota Chupai](WEDDING.md) | Find the groom’s shoes at a cousin’s wedding before the family photo. | Chase a rolling arch, climb photographs, ride the baraat, cross the buffet, raid the gift tower, freeze with the band, swing across rooftops, escape a valet, hide from a searchlight and expose a cardboard groom. |
+| [31–40 · Lunch Break](OFFICE.md) | Get Didi’s wedding/leave form stamped before the 2 PM lunch shutter drops. | Ten unique unlock-the-gate mysteries: Token `+1`/`−1` quotas, Xerox/Duplex clone switches, `L-U-N-C-H` sign bridges, behind-spawn `UPS` & timed relay, file-weight balance bin, `dB` meter (+ Pause-Mute bypass), steam-revealed bells (forward & reverse), `1:59 PM` clock + moonwalk lift, wall-folder order + Shy Door, and the grand synthesis with runaway stamp → `PASSED!`. |
 
-1. Visually check the latest Street 01 prop alignment in Godot and fix any remaining art placement problems.
-2. Playtest Street 02 on a phone and tune the auto warnings and jump timing. Design a new obstacle when adding Street 03.
-3. Expand the rule-based memory system if desired. Current retries remember only whether each crack has been seen and the attempt count. They do not track previous jump locations or routes yet.
-4. Configure Android and iOS exports and playtest on both platforms. Device exports remain unverified.
+**All three chapters share 39 offline effects** edited from ElevenLabs Sound Effects v3 recordings. The wedding has its own camera click and dhol strike. Sandals change to metal on railway decks and wood on sleepers. Jumping makes a brief rising swish. A moving pit scrapes, then the surface breaks with a crack and falling grit. [Compare the previous and current sounds](builds/sound-preview/Jump-and-Pothole-Before-After.mp3) at the four-second mark. [Listen to the 13-second mix](builds/sound-preview/India-Hard-Mode-SFX.mp3) or [download all 39 WAVs](builds/sound-preview/India-Hard-Mode-ElevenLabs-SFX.zip). See [sound effects](GAME_SYSTEM.md#sound-effects) before adding hazards. All sounds play offline.
 
-## Project state
+The trap screenshots below illustrate earlier builds with the old HUD. Use the captures above for current navigation.
 
-Latest helper behavior: first attempts have no tutorial messages. Falling into a pothole reveals a small crack only on that failed pothole on retries, plus a 4.5-second tip. Auto collisions show a short jump tip; the loaded auto shows a retreat tip after catching the player. Unfailed obstacles remain unmarked. Headless verification exercised a real first fall, isolated crack visibility, hint expiry, and both auto hint callbacks. Road repairs remain optional and disabled by default.
+**Chapter 3 has ten new reversals across the original stages and courtyards.** See [the stage-by-stage counterplay](WEDDING.md#ten-reversals) and [59 independent failure keys](WEDDING.md#trap-memory). Fresh all-ticket routes average 25.2 seconds. The changed carriage and queue routes take 20.5 and 25.9 seconds. Check those on a phone before tightening either window. The shoe theft and camera getaway are recoverable story beats. The fake celebration must never record a clear.
 
-Street 01 was shortened to 1,800 pixels as an easier introduction. It now has one pothole at x=780–940, with the scenery, exit, camera bounds, and player bounds placed for the shorter road. The optional repair mode substitutes one 430-pixel repair break for that pothole. A headless full route confirmed a single-jump clear and automatic Street 02 loading.
+**For the next change**, follow [fair deception](GAME_SYSTEM.md#designing-fair-deception) and the [chapter template](CHAPTER_TEMPLATE.md#deception-review). Check which tactic players actually repeat. Tune the commitment point, motion and counterplay before adding distance. Compare the [photo double](builds/wedding/tricks/echo.png), [brake lights](builds/wedding/tricks/brakes.png) and [photographer](builds/wedding/tricks/camera.png). Older captures show earlier revisions.
 
-Street 03 uses `scenes/street_03.tscn` and loads automatically after Street 02. It now starts beside a drawn auto garage at x=380, with a dusk-tinted street background. It has one opening pothole at x=880–1050 and the loaded auto that reverses toward the player near x=2540. On collision the auto resets and a brief retreat hint appears. The road repair animation remains in `scripts/road_repair.gd` as an optional saved flow, but is not used in Street 03. Headless checks confirmed the obstacle count, garage, reverse-auto retry, and a complete spawn-to-exit route with one attempt. The final look has not been checked in a rendered editor window yet.
+**Chapter 1 is the reference for trap memory.** The [garage on a fresh run](builds/trap-memory/street-3-first.png) and [after missing the second pit](builds/trap-memory/street-3-retry.png) show the intended difference. Only the missed pit earns a marker. The trigger and changed behaviour belong to that obstacle. See [the stage-by-stage examples](STREET_STORY.md#how-the-surprises-build).
 
-Street 02 now begins at a drawn bus stop instead of reusing the tea stall. It has one moving auto-rickshaw and one pothole; the earlier loaded auto U-turn obstacle was removed. A headless check confirmed the single auto, single pothole, bus stop, retry hint, and transition to Street 03. The bus stop appearance still needs a rendered check in the editor.
+**Chapter 2 now remembers individual misses across Stages 11–20.** Compare [Stage 19 before a miss](builds/rail-memory/signal-first.png), [its first retry](builds/rail-memory/signal-retry.png) and [the returning sweep](builds/rail-memory/signal-return.png). The other posts keep their original patterns. See [the railway table](RAILWAY.md#what-changes-after-a-miss) for the ten stages, keys and recovery routes.
 
-The street chapter follows the ten-street outline in `STREET_STORY.md`: the boy is delivering his sister's forgotten train ticket to the railway station. Streets 01–05 are built; Streets 06–10 are narrative beats only. Opening story cards are currently disabled at the user's request.
+## Decisions to preserve
 
-Player deaths now play a 0.65-second animation before retry: the player switches to a falling or surprised pose, tilts, shrinks, fades, and shows `OUCH!`. The attempt counter and failure hint update after the animation. Falls trigger while the player is still visible at y=620. Headless checks covered a real pothole fall and an auto collision, including animation and clean respawn. The animation's final appearance still needs a rendered check.
+- Keep an original Indian setting, expressive pixel art, English or Hinglish reactions and responsive two-thumb controls. Build difficulty through expectation, timing and route changes.
+- Track failures by trap key within the current stage. Show one local clue per missed trap, change its behaviour once and keep it learnable. Leave untouched traps unmarked.
+- Keep earned tickets and checkpoint progress through ordinary retries. A clear banks the optional gold ticket and best attempt count. Didi’s red ticket is a separate story item. [State lifetime](GAME_SYSTEM.md#state-lifetime) explains what gets saved.
 
-Streets 02 and 03 were shortened to 2,300 and 2,500 pixels respectively to remove empty stretches. Street 02's pothole is now x=1530–1700; its single moving auto remains near the first third. Street 03's reversing auto now triggers at x=1800, approaches from x=2200 to x=1750, and exits beyond the shorter road. Exits, camera bounds, road length, scenery and checkpoints follow the new dimensions. Headless gameplay routes passed for each shortened street on one attempt.
+## What to do next
 
-Street 04 is now built in `scenes/street_04.tscn` and loads automatically after Street 03. It has a market start, a long roadwork break at x=900–1330, and the reversing loaded taxi later in the street. The road is solid only during the established crossing window. Headless checks confirmed a full one-attempt route, automatic Street 03-to-04 transition, and a death hint/reset on the broken road.
+1. **Playtest on Android when the next build is requested.** Check intro skip, Android Back, running and jumping together with gesture navigation and three-button navigation, HUD and menu fit on wide screens, frame pacing on a budget phone, and whether retries feel quick. Focus on visibility in Street 09, the reversed trolley in 18, the double scan in 19 and the moving door in 20. Listen on a phone speaker and headphones for jump latency and the relative levels of horn, whistle and footsteps. Check that records, mute and volume survive a full app restart.
+2. **Tune the railway with first-time players.** Watch whether they can read the first bag swing without a strip, recover from the trolley recoil, and recognise the returning scan. Verify the last jump on touch with the train already in motion. Keep a clean first clear possible.
+3. **Tune the wedding with first-time players.** Watch whether players notice the echo, wait out the carriage reversal, leave the joystick alone on the sliding floor, and jump to recover the shoe and camera. Check ribbon timing and upper-route clues on a phone.
+4. **Chapter 4 (*Lunch Break*, Stages 31–40) is implemented and desktop-verified in [OFFICE.md](OFFICE.md).** IDs 01–40 stay stable; Stages 41–50 are open for a future story. Playtest Chapter 4 and include it with Chapter 3 in the next Android export.
+5. **Test the signed release on hardware.** The combined ARM APK is 57.4 MB (54.8 MiB), above the early 50 MB target. Android App Bundle packaging, publishing, iOS export and device testing remain open.
 
-The roadwork visual was redesigned after the user's screenshot showed loose slabs floating in the pit. It now draws two full road panels hinged to the edges, rotating up until they form a continuous crossing, then cracking and folding down. The collision timing is unchanged. Headless gameplay still clears Street 04; an editor screenshot of this redesign is not yet available because native Godot UI inspection was unavailable in this session.
+## Where to work
 
-For testing, every built street shows a `TEST STREETS` button at the top. It opens a six-street selector and pauses gameplay while open; choosing a street loads it directly. `show_test_menu` is an exported property on `scripts/main.gd` and can be disabled before release.
+| Area | Files |
+| --- | --- |
+| Title, chapter map, intro, pause and test grid | `scenes/front.tscn`, `scripts/front.gd`, `scripts/journey_art.gd` and `scripts/title_art.gd` |
+| Stage setup, pause, records and retries | `scripts/main.gd`, especially `_start_street`, `_open_browser` and `_record_clear` |
+| Sound | `scripts/game_sound.gd` owns playback and preferences. `scripts/game_fx.gd` registers the WAVs. `tests/check_audio.gd` exercises the mixer and cue timing. |
+| Story, routing and progress | `scripts/chapters.gd` owns `BOOK`, `CHAPTER_SIZE`, `STORY_LINES`, scene paths, chapter counts and Continue. |
+| Movement, multitouch and collectible | `scripts/player.gd`, `scripts/touch_controls.gd`, `scripts/ticket_punch.gd` |
+| Streets | `scenes/main.tscn`, `scenes/street_02.tscn` through `street_10.tscn`, `scripts/street_hazard.gd`, `scripts/station_light.gdshader` |
+| Railway | `scenes/rail_11.tscn` through `rail_20.tscn` share `scripts/railway.gd`. Station art is in `scripts/rail_art.gd`. Sleepers, trolleys and scanners are in `scripts/rail_traps.gd`. |
+| Wedding | `scenes/wedding_21.tscn` through `wedding_30.tscn` share `scripts/wedding.gd` for ten opening layouts and ten courtyards, logic, moving platforms and restart state. `scripts/wedding_art.gd` draws the wedding party and `scripts/wedding_trap.gd` draws interactive props. |
+| Office | `scenes/office_31.tscn` through `office_40.tscn` share `scripts/office.gd` (ten unique unlock-the-gate mysteries + ten annexes + 76 escalating live trap encounters, growing from `3` traps / `4,720 px` on Stage 31 to `13` traps / `9,900 px` on Stage 40, plus the runaway stamp finale). `scripts/office_art.gd` and `scripts/office_trap.gd` draw the Bhawan Office art; backdrop is `assets/environments/office/office_sky.png`. |
+| Art and audio | `assets/environments/street/`, `assets/references/generated-street-spritesheet.png`, `assets/sounds/` |
 
-Street 05 is in `scenes/street_05.tscn` using `scripts/street_05.gd`. It has two visible roads in the same scene: an upper route at y=300 moving right and a lower service road at y=650 moving left. The camera zoom is 0.75 and stays vertically fixed so both roads are shown. The top gate's entry animation transfers the player to the lower road. The upper road has the moving pothole; a lower road shutter opens and closes on a cycle. The lower left gate completes the level and loads Street 06 automatically. Street 04 automatically loads Street 05, and the test selector offers all six streets. The two-road layout and animations still need a rendered mobile-size review.
+## Verification and build
 
-After the user's Street 05 screenshot, both road decks were reduced from 200 to 72 pixels deep, with matching collision shapes and longer slender supports. The lower obstacle was redrawn as a compact metal shutter inside a roadside frame with a lamp that turns green when raised. The revised appearance has not yet been visually reviewed in Godot.
+**Chapter 4 escalating trap & puzzle overhaul (Stages 31–40).** Every stage now pairs a unique unlock-the-gate mystery with a **strictly escalating roster of live tactile traps (`3 → 4 → 5 → 6 → 7 → 8 → 9 → 10 → 11 → 13`, 76 live encounters)** and expanding room lengths (`4,720 px → 9,900 px`), built via reusable builders in `scripts/office.gd` and detailed props in `scripts/office_trap.gd` (`trap_tile`, `staple_trap`, `fan_drop`, `press`, `chair`, `fake_ticket`+cabinet, `sarcasm_brick`, `file_topple`, `decoy_cp`, `type_zap`, `poison_chai`, `door_wheels`). Headless Godot 4.8 passed `check_office.gd` (0 failures), `play_office.gd` fresh (`9/10`), `--rematch` (`9/10`), `--gestures` at `1386×640` (**`10/10`**), `--gestures --rematch` (`9/10`), and 759 cross-chapter regression assertions plus `play_wedding.gd` (`30 → 31` handoff). Rendered `1386×640` screenshots verified Stages 31–32 and 34–40. No new Android APK or physical-phone check (APK `0.1.1` still contains Stages `01–20`).
 
-Street 05's upper road uses a visible moving pothole in `scripts/moving_pothole_road.gd`. Its visual is confined to the 72-pixel road deck; the hanging rectangle and separate smiling sprite were removed. Only the first forward jump near the gap predicts the landing point from current velocity and gravity, then slides the gap to that target. It is locked afterward: later jumps and retries cannot move it again. Backward takeoffs do not trigger it. It stays at its new position between jumps and retries. Headless checks confirmed the forward landing target and no movement on a backward jump. Opening cards for Streets 01–05 and Street 05's road transfer remain removed.
+**Short ragebait failure text pass.** Replaced verbose retry/solution hints and stacked roast prefixes across Streets 01–10, Railway 11–20 and Wedding 21–30 with short, playful, non-offensive reactions shown for 2.2 seconds (`GameFX.roast()` and `wedding.gd:_show_helper()` no longer prepend extra sentences; Street 07/10 keep `FLYOVER` on retry and Street 07 keeps `WALK` on the inverted signal). Local pixel markers (`retry_clues`) and minimal tested world signs (`JUMP!`, `WALK →`) remain. Headless Godot 4.8 passed all 746 assertions across `run_all_levels.gd`, `check_retries.gd`, `check_street_tricks.gd`, `check_railway_traps.gd`, `check_wedding.gd`, `check_journey.gd` and `check_audio.gd` (exit 0, 0 failures). Rendered visual checks, Android APK export and physical-phone checks were not re-run for this pass.
 
-Street 06 is an original pixel-art stairway lane in `scenes/street_06.tscn` using `scripts/street_06.gd`. The player starts on an upper road and descends seven physical steps. On the lower road, an auto approaches at normal size; it grows quickly only when the player jumps near it, catching the attempted clearance. Waiting at the safe area lets it pass. A checkpoint sits before the auto trigger. A collision gives a cause-specific hint after respawn. The normal touch controls, sprite-sheet art, street background, and automatic Street 05 transition remain in use. Street 06 ends with a replay message because Street 07 is not built yet.
+**Current audio.** Godot 4.8 imported the 39 distinct mono WAVs. [Audio checks](tests/check_audio.gd) passed 71 assertions covering fresh and moving pit timing, player movement, the wedding drum, camera timing and mixer behaviour. The listening preview uses the game files and level trims. The new bank is in source only. The signed APK below retains the previous audio.
+
+**Chapter 3 deception pass.** Godot 4.8 passed 273 wedding checks. [Fresh and changed timings](WEDDING.md#courtyards-and-pacing) cover all ten stages at phone aspect. Earlier checks passed 53 journey and 71 audio assertions. Simulated joystick and swipe controls cleared both fresh and seeded wedding routes, with ten tickets per run and 30 → 21 replay. [Current captures](WEDDING.md#route-reference) were rendered on desktop at 1386 × 640. No new Android package or physical device check.
+
+**Earlier release 0.1.1.** The following three paragraphs record historical results for the two-chapter build.
+
+[Journey checks](tests/check_journey.gd) passed 40 assertions, including normal button clicks, an out-of-order save, intro skip, pause and resume, hiding debug access and returning to the title. The opening, both maps, both intros, gameplay and pause were rendered in Godot on desktop.
+
+Both fresh routes and both seeded rematches cleared all ten stages per chapter with all optional tickets. The tests checked the 10 → 11 handoff and 20 → 11 replay. The street suite checked all 36 sounds. The audio, retry and street trick suites passed 61, 75 and 26 checks respectively. The retry suite checks quick taps, drags across the centre, repeated swipes, second-finger jumps and pause. Both routes also passed using simulated screen touches on fresh and changed patterns. Desktop renders confirmed full-width scenery, a centred menu and the Street 09 light mask at 1386 × 640.
+
+The railway suite passed 75 checks covering actual contacts, per-object clues, repeated failure, pause, checkpoints and the final jump after a miss. See [rendered comparisons](RAILWAY.md#gameplay-captures). The signed Android release APK contains the entry scene, all 20 stages and 36 samples. Physical phone performance, audio and touch feel remain unverified.
+
+Run from the project root on the current Mac. The route tests keep records in memory. For a visual check, run Godot with graphics enabled.
+
+```sh
+GODOT="$HOME/Downloads/Godot.app/Contents/MacOS/Godot"
+"$GODOT" --headless --fixed-fps 60 --script tests/check_journey.gd
+"$GODOT" --headless --fixed-fps 60 --script tests/run_all_levels.gd
+"$GODOT" --headless --fixed-fps 60 --script tests/check_audio.gd
+"$GODOT" --headless --fixed-fps 60 --script tests/check_retries.gd
+"$GODOT" --headless --fixed-fps 60 --script tests/check_street_tricks.gd
+"$GODOT" --headless --fixed-fps 60 --script tests/play_chapter.gd
+"$GODOT" --headless --fixed-fps 60 --script tests/play_chapter.gd -- --rematch
+"$GODOT" --headless --fixed-fps 60 --script tests/check_railway_traps.gd
+"$GODOT" --headless --fixed-fps 60 --script tests/play_railway.gd
+"$GODOT" --headless --fixed-fps 60 --script tests/play_railway.gd -- --rematch
+"$GODOT" --headless --fixed-fps 60 --script tests/check_wedding.gd
+"$GODOT" --headless --fixed-fps 60 --script tests/play_wedding.gd
+"$GODOT" --headless --fixed-fps 60 --script tests/play_wedding.gd -- --rematch
+"$GODOT" --headless --fixed-fps 60 --script tests/check_office.gd
+"$GODOT" --headless --fixed-fps 60 --script tests/play_office.gd
+"$GODOT" --headless --fixed-fps 60 --script tests/play_office.gd -- --rematch
+"$GODOT" --headless --resolution 1386x640 --fixed-fps 60 --script tests/play_office.gd -- --gestures
+"$GODOT" --headless --resolution 1386x640 --fixed-fps 60 --script tests/play_office.gd -- --gestures --rematch
+```
+
+To run all three chapters through viewport touches, including the end cards, use the same route scripts with `--gestures`. Append `--rematch` after `--gestures` for the changed trap patterns.
+
+```sh
+"$GODOT" --headless --resolution 1386x640 --fixed-fps 60 --script tests/play_chapter.gd -- --gestures
+"$GODOT" --headless --resolution 1386x640 --fixed-fps 60 --script tests/play_railway.gd -- --gestures
+"$GODOT" --headless --resolution 1386x640 --fixed-fps 60 --script tests/play_wedding.gd -- --gestures
+```
+
+The local Android preset can export a separate test build while preserving the current APK.
+
+```sh
+"$GODOT" --headless --export-debug Android builds/india-hard-mode-next-debug.apk
+```
+
+
+### Android release 0.1.1
+
+[Installable release APK](builds/india-hard-mode-0.1.1-release.apk) · `com.abhishekkumar.indiahardmode` · version code 2 · ARM64 and ARMv7 · minimum API 24 · target API 36.
+
+The signing certificate matches release 0.1.0. The package name is unchanged and the version code has increased. Godot’s Android release template produced a non-debuggable APK. Pause offers Restart Stage in place of the developer stage grid. The archive passed integrity and 16 KiB ZIP alignment checks. Android SDK tools verified v2 and v3 signatures, plus v4 with the local `.idsig` file. Only the APK is needed for ordinary installation. A debug installation uses a different signer and cannot be updated in place with this APK. Removing it can erase local saves.
+
+- APK SHA-256 `734bb8aea1ebe3ffffc65e2d7e9504b93c2137cc8bb4b907bfa8428244097e22`
+- Signing certificate SHA-256 `42336518f86527b76759b7b041d92c3c2decdbb9de54143ace6cefea817fc9ed`
+
+**Future updates.** Reuse the signing identity in `~/.android/india-hard-mode-release/release.p12` on this Mac. Its alias is `india-hard-mode`. The password is in macOS Keychain under service `com.abhishekkumar.indiahardmode.release` and account `india-hard-mode`. Keep a secure backup of the signing identity and password outside the repository. Keep the package name and increment `version/code` for the next distributed build.
+
+The local Android preset uses `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `GODOT_ANDROID_KEYSTORE_RELEASE_USER` and `GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD` in the export process environment. Provide those privately and run `"$GODOT" --headless --export-release Android builds/india-hard-mode-next-release.apk`. Verify the signing certificate against the fingerprint above before distribution.

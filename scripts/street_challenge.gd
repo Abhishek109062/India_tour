@@ -4,13 +4,18 @@ signal caught
 
 enum Phase { WAITING, WARNING, APPROACH, TURN, LEAVE, DONE }
 const ROAD := 520.0
-const SHEET = preload("res://assets/references/generated-street-spritesheet.png")
+const AUTO_TEX = preload("res://assets/environments/street/props/city_auto.svg")
+const GameFX = preload("res://scripts/game_fx.gd")
+var road_y := ROAD
 var bait_x := 2540.0
 var stop_x := 2490.0
 var start_x := 2960.0
 var leave_x := 3720.0
 var phase := Phase.WAITING
 var timer := 0.0
+var fake_departure := false
+var fooled := false
+var rematch := false
 var vehicle := Area2D.new()
 var art := Sprite2D.new()
 var callout := Label.new()
@@ -19,12 +24,11 @@ func _ready() -> void:
 	vehicle.collision_layer = 0
 	vehicle.body_entered.connect(_contact)
 	add_child(vehicle)
-	art.texture = SHEET
-	art.region_enabled = true
-	art.region_rect = Rect2(1200, 780, 305, 215)
+	art.texture = AUTO_TEX
 	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	art.scale = Vector2.ONE * 0.55
-	art.position.y = -52.5
+	art.scale = Vector2.ONE * 0.90
+	art.position.y = -art.texture.get_height() * 0.45 + 2.0
+	GameFX.ground_shadow(vehicle, 66.0, 8.5, 0.0)
 	vehicle.add_child(art)
 	# The roof load extends beyond the player's jump height.
 	for row in range(2):
@@ -63,9 +67,10 @@ func _ready() -> void:
 
 func reset() -> void:
 	phase = Phase.WAITING
-	vehicle.position = Vector2(start_x, ROAD)
+	fooled = false
+	vehicle.position = Vector2(start_x, road_y)
 	vehicle.show()
-	art.flip_h = true
+	art.flip_h = false
 	callout.text = ""
 
 func update_driver(x: float, delta: float) -> void:
@@ -74,8 +79,9 @@ func update_driver(x: float, delta: float) -> void:
 		Phase.WAITING:
 			if x >= bait_x:
 				phase = Phase.WARNING
-				timer = 0.55
-				callout.text = "BEEP BEEP!"
+				timer = .28 if rematch else .55
+				callout.text = "BEEP BEEP!" if rematch else ""
+				GameFX.play(self, "auto_horn", -2.5)
 		Phase.WARNING:
 			if timer <= 0:
 				phase = Phase.APPROACH
@@ -89,11 +95,19 @@ func update_driver(x: float, delta: float) -> void:
 		Phase.TURN:
 			if timer <= 0:
 				phase = Phase.LEAVE
-				art.flip_h = false
-				callout.text = ""
+				if (fake_departure or rematch) and not fooled:
+					callout.text = "BYE!"
+				art.flip_h = true
 		Phase.LEAVE:
 			vehicle.position.x += 540 * delta
-			if vehicle.position.x > leave_x:
+			if (fake_departure or rematch) and not fooled and vehicle.position.x >= stop_x + (310 if rematch else 190):
+				fooled = true
+				phase = Phase.WARNING
+				timer = .68 if rematch else .42
+				callout.text = "EK MINUTE!"
+				art.flip_h = false
+				GameFX.play(self, "auto_horn", -2.5, 1.25)
+			elif vehicle.position.x > leave_x:
 				vehicle.hide()
 				phase = Phase.DONE
 

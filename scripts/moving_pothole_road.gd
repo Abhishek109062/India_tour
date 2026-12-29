@@ -1,6 +1,7 @@
 extends Node2D
 
-const DEPTH := 72.0
+const DEPTH := 96.0
+const DECK_TEX = preload("res://assets/environments/street/roads/flyover_deck.png")
 var road_y := 300.0
 var road_width := 2200.0
 var hole_left := 900.0
@@ -11,6 +12,8 @@ var left_bounds := RectangleShape2D.new()
 var right_bounds := RectangleShape2D.new()
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	for body in [left_body, right_body]:
 		var shape := CollisionShape2D.new()
 		shape.shape = left_bounds if body == left_body else right_bounds
@@ -46,10 +49,7 @@ func _draw() -> void:
 		]), Color("#151e29"), 3)
 
 func _draw_road(start: float, finish: float) -> void:
-	draw_rect(Rect2(start, road_y, finish - start, DEPTH), Color("#303842"))
-	draw_rect(Rect2(start, road_y + DEPTH - 5, finish - start, 5), Color("#202630"))
-	for stripe_x in range(int(start / 32.0) * 32, int(finish), 32):
-		var left := maxf(start, stripe_x)
-		var right := minf(finish, stripe_x + 32)
-		if right > left:
-			draw_rect(Rect2(left, road_y, right - left, 18), Color("#f7c248") if int(stripe_x / 32) % 2 == 0 else Color("#202630"))
+	var w := finish - start
+	if w <= 0.0:
+		return
+	draw_texture_rect_region(DECK_TEX, Rect2(start, road_y, w, DEPTH), Rect2(start, 0.0, w, DECK_TEX.get_height()))
