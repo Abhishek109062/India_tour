@@ -46,12 +46,15 @@ var step_toggle := false
 
 # Chapter verbs. All off by default, so earlier chapters keep their exact feel.
 signal glided(open: bool)
+signal shouted
 const GLIDE_FALL := 85.0
 var can_glide := false
 var gliding := false
 var glide_spent := false
 var can_flip := false
 var flip_spent := false
+var can_cut := false
+var cut_spent := false
 var water_y := INF
 var pull := 1.0
 var hitbox := CollisionShape2D.new()
@@ -122,6 +125,7 @@ func respawn() -> void:
 	_set_glide(false)
 	glide_spent = false
 	flip_spent = false
+	cut_spent = false
 	traction = 1.0
 	edge_grace = 0.0
 	jump_buffer = 0.0
@@ -238,6 +242,12 @@ func _physics_process(delta: float) -> void:
 		set_pull(-pull)
 		GameFX.play(self, "flip", -5)
 		GameFX.burst_dust(get_parent(), position, Color("#e7a8ff"), 9, z_index + 1)
+	elif can_cut and not wet and jump_buffer >= .1 and edge_grace <= 0 and not is_on_floor() and not cut_spent:
+		# The set holds still. The stage does the freezing.
+		jump_buffer = 0
+		cut_spent = true
+		GameFX.play(self, "clap", -2)
+		shouted.emit()
 	if jump_buffer > 0 and edge_grace > 0 and velocity.y * pull >= 0:
 		jump_buffer = 0
 		edge_grace = 0
@@ -252,6 +262,7 @@ func _physics_process(delta: float) -> void:
 	var grounded := is_on_floor()
 	if grounded:
 		flip_spent = false
+		cut_spent = false
 		_set_glide(false)
 		glide_spent = false
 	var sliding := grounded and traction < 1 and absf(velocity.x) > 45

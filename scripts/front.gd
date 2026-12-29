@@ -421,11 +421,11 @@ func _cast(index := -1) -> void:
 	for i in Cast.LIST.size():
 		var who: Dictionary = Cast.LIST[i]
 		var open := Cast.unlocked(who,records)
-		var at := Vector2(65 + (i%5)*234, 118 + (i/5)*218)
-		var card := _button(screen,"Who%d" % i,"",Rect2(at,Vector2(214,202)),_cast.bind(i),TEAL if i == index else (SLATE if open else Color("#4a5f8c")))
-		_face(card,who.id,Vector2(107,88),.92,open)
+		var at := Vector2(65 + (i%6)*195, 118 + (i/6)*218)
+		var card := _button(screen,"Who%d" % i,"",Rect2(at,Vector2(175,202)),_cast.bind(i),TEAL if i == index else (SLATE if open else Color("#4a5f8c")))
+		_face(card,who.id,Vector2(88,88),.92,open)
 		var tag: String = who.name if open else ("%d / %d TICKETS" % [owned,who.need] if who.need >= 0 else "ULTA CHAPTER")
-		_label(card,tag,Rect2(0,161,214,32),18,PAPER if open else GOLD)
+		_label(card,tag,Rect2(0,161,175,32),17,PAPER if open else GOLD)
 		if who.id == Cast.chosen(): _rect(card,Rect2(12,12,18,18),MINT)
 	var chosen: Dictionary = Cast.LIST[index]
 	var ready := Cast.unlocked(chosen,records)

@@ -79,6 +79,8 @@ CAST = {
 	"cricketer": dict(shirt="#1f6fe0", legs="#1f6fe0", stripe="#ff9933", extra=lambda h: helmet(h, rgb("#1d4fb4"), rgb("#ff9933"))),
 	"nani": dict(shirt="#a987d8", legs="#efe6ff", kurta=True, hair="#e4e4ea", extra=lambda h: (bun(h, rgb("#e4e4ea"), rgb("#ff9f43")), cap_glasses(h, rgb("#d9eef7")), bindi(h, rgb("#e0303c")))),
 	"superstar": dict(shirt="#2b2d3d", legs="#d23b3b", stripe="#e9c34a", extra=lambda h: (h.box(7, 11, 18, 1, INK), h.box(13, 10, 7, 5, INK), h.box(20, 10, 5, 5, INK), h.box(15, 11, 3, 1, rgb("#ffb84d")), moustache(h, INK), h.framed(5, 21, 15, 3, rgb("#e2314a")))),
+	"director": dict(shirt="#e9e2d0", legs="#6b5a4a", stripe="#b23b3b", extra=lambda h: (h.framed(3, -2, 21, 6, rgb("#b23b3b")), h.box(12, -4, 3, 2, INK), h.box(5, -1, 12, 1, rgb("#e0675c")), cap_glasses(h, rgb("#40506e")), h.box(16, 17, 6, 3, rgb("#2a211d")), h.framed(5, 21, 16, 3, rgb("#ffb347")))),
+	"hawaldar": dict(shirt="#b89a5e", legs="#b89a5e", stripe="#6b3f24", extra=lambda h: (h.framed(3, -2, 21, 5, rgb("#9c7f45")), h.box(3, 2, 21, 2, rgb("#7a2f2a")), h.framed(18, 4, 11, 2, rgb("#3a2a24")), h.box(12, -2, 4, 4, rgb("#ffd34d")), moustache(h, INK), h.box(13, 17, 12, 1, INK))),
 	"bhoot": dict(shirt="#cfeeff", legs="#a9d5f2", hair="#eafaff", skin="#e6f8ff", extra=lambda h: (h.box(14, 11, 4, 5, rgb("#3a1d5c")), h.box(20, 11, 3, 5, rgb("#3a1d5c")), h.box(16, 17, 6, 3, rgb("#7b2d6b")))),
 }
 

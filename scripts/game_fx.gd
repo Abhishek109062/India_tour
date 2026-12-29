@@ -59,6 +59,8 @@ const SFX := {
 	"medal": preload("res://assets/sounds/medal.wav"),
 	"wah": preload("res://assets/sounds/wah.wav"),
 	"drip": preload("res://assets/sounds/drip.wav"),
+	"clap": preload("res://assets/sounds/clap.wav"),
+	"rewind": preload("res://assets/sounds/rewind.wav"),
 }
 
 const ROAST_PREFIX := [

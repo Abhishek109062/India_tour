@@ -2,7 +2,7 @@
 
 Updated 29 December 2026 · Godot 4.8 · GDScript · Android first
 
-**Seven playable stories, 70 stages, 70 optional tickets in source.** Each story has ten stages. [Joota Chupai](WEDDING.md) follows Last Local, [Lunch Break](OFFICE.md) follows Joota Chupai, [Kati Patang](PATANG.md) follows Lunch Break, [Baarish](BAARISH.md) follows Kati Patang, and [Mela](MELA.md) follows Baarish. Chapters from 41 on are built with the [stage kit](STAGE_KIT.md). See the [roadmap](ROADMAP.md) for research, plans and progress.
+**Eight playable stories, 80 stages, 80 optional tickets in source.** Each story has ten stages. [Joota Chupai](WEDDING.md) follows Last Local, [Lunch Break](OFFICE.md) follows Joota Chupai, [Kati Patang](PATANG.md) follows Lunch Break, [Baarish](BAARISH.md) follows Kati Patang, [Mela](MELA.md) follows Baarish, and [Lights, Camera, Panga](FILMY.md) follows Mela. Chapters from 41 on are built with the [stage kit](STAGE_KIT.md). See the [roadmap](ROADMAP.md) for research, plans and progress.
 
 [Signed Android release APK · 0.1.1](builds/india-hard-mode-0.1.1-release.apk) · [Street guide](STREET_STORY.md) · [Railway guide and screenshots](RAILWAY.md) · [Original visual reference](assets/references/gameplay-concept.png)
 
@@ -63,7 +63,7 @@ The trap screenshots below illustrate earlier builds with the old HUD. Use the c
 | Medals | `chapters.gd` (`MEDALS`, `PAR`), `extras.gd` | Ticket, chai, first try and fast. `PAR` is the bot's clean time × 1.35 + 1.5 s. |
 | Street life | `extras.gd`, `local.gd` | A heckler at the start, a chai stop (stand still for 1.1 s), pigeons, and a garlanded photo where you last fell. |
 | Ulta mode | `ulta.gd`, the map toggle | Replays a finished chapter with every trap in its second form. Its records are separate. |
-| Cast | `cast.gd`, wardrobe page | Ten characters unlocked by tickets, or by finishing a chapter in Ulta. Art only; everyone handles the same. |
+| Cast | `cast.gd`, wardrobe page | Twelve characters unlocked by tickets, or by finishing a chapter in Ulta. Art only; everyone handles the same. |
 | Music | `game_music.gd`, `tools/audio/compose.py` | One original loop per chapter on its own bus, with a toggle at home and on pause. |
 
 | Aaj Ka Chakkar | `daily.gd`, `cups.gd`, `_build_daily()` in `kit.gd` | One course per calendar day: ten handmade chunks, three cups of chai as lives, one refill for standing still. The first run counts; later ones are practice. Scores, best and streak live in `user://chakkar.cfg`. Stage records are never touched. |
@@ -100,6 +100,8 @@ Generated art comes from `tools/art/*.py`, so it can be rebuilt or extended.
 | Art and audio | `assets/environments/street/`, `assets/references/generated-street-spritesheet.png`, `assets/sounds/` |
 
 ## Verification and build
+
+**Lights, Camera, Panga (29 December 2026).** On Windows with Godot 4.8, bots cleared Stages 71–80 headless: fresh, changed, collecting every ticket, and with simulated touches. All 80 daily courses for the next 40 days clear with the film set in the rotation. Every other suite passed again. The map, intro, wardrobe and samples of the new traps were rendered on desktop at 1386 × 640. The new music loop was not listened to. No Android build or physical-phone check.
 
 **Aaj Ka Chakkar (29 December 2026).** On Windows with Godot 4.8, `check_daily.gd` passed 19 checks headless and bots cleared every daily course for the next 40 days, fresh and with every trap changed. All other suites passed again. The title button, cups, pause page and end card were rendered on desktop at 1386 × 640. No Android build or physical-phone check. Several Godot processes at once can run out of memory; a crash that logs `Parameter "mem" is null` is the machine, not the game.
 

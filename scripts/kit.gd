@@ -26,6 +26,10 @@ var backdrop := ""
 var clock := 0.0
 ## The way gravity should point this tick. Fields set it to -1.
 var want_pull := 1.0
+## Seconds left of a frozen set. Rigs get no time while it runs.
+var held := 0.0
+## True while a retake runs the runner backwards. Nothing can hurt then.
+var rewinding := false
 # A second cursor, for ceilings.
 var tx := 0.0
 var ty := 190.0
@@ -210,7 +214,10 @@ func _physics_process(delta: float) -> void:
 		return
 	_follow_camera(player.position.x + 150)
 	if player.dying or player.entering or _tick_extras(delta): return
-	clock += delta
+	# CUT! Everything on the set stops except the runner.
+	held = maxf(0, held - delta)
+	var step := 0.0 if held > 0 else delta
+	clock += step
 	# Zones claim these again each tick while the runner is inside them.
 	player.water_y = INF
 	player.traction = 1.0
@@ -227,18 +234,19 @@ func _physics_process(delta: float) -> void:
 		cup_board.update(cups, saved)
 	_world(delta)
 	for rig in rigs:
-		rig.tick(player, delta)
+		rig.tick(player, step)
 		if player.dying: return
 	if not player.can_flip: player.set_pull(want_pull)
 	if player.is_on_floor() and absf(player.position.x - goal.x) < 30 and absf(player.position.y - goal.y) < 6:
 		player.begin_door_entry(goal - Vector2(0, 28))
 
 func blame(rig: Rigs.Rig, cause := "auto") -> void:
+	if rewinding: return
 	if rig.key.is_empty(): _start_death(rig.quip, cause)
 	else: _miss(rig.key, rig.mark, rig.quip, cause, rig.plate)
 
 func _on_fall() -> void:
-	if player.dying: return
+	if player.dying or rewinding: return
 	var pick: Rigs.Rig = null
 	var best := INF
 	for rig in rigs:
@@ -251,6 +259,8 @@ func _on_fall() -> void:
 
 func _reset_room() -> void:
 	clock = 0
+	held = 0
+	rewinding = false
 	for rig in rigs:
 		rig.alt = rematch.has(rig.key)
 		rig.age = -1

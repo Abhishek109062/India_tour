@@ -1017,3 +1017,280 @@ class Slick extends Rig:
 		for i in int(width / 24):
 			draw_rect(Rect2(i * 24 + 3, -2, 15, 4), Color("#8bc46a"))
 			draw_rect(Rect2(i * 24 + 8, 5, 6, 5 + i % 3 * 3), Color("#4a7a3d"))
+
+## Studio lights dropping one after another. Too fast to stand on, unless
+## somebody shouts CUT. After a miss they are being hoisted instead.
+class Lamps extends Ferry:
+	const FIRST := 170.0
+	const PITCH := 205.0
+	const TOP := -110.0
+	const DROP := 960.0
+	var stagger := .02
+	## The bot's next lamp.
+	var aim := 0
+	func build() -> void:
+		width = 112
+		file = "res://assets/environments/filmy/lamp.png"
+		period = 2.5 if period == 4.2 else period
+		super()
+	func where(ahead := 0.0, i := 0) -> Vector2:
+		var u := fposmod((stage.clock + ahead) / (period * (1.12 if alt else 1.0)) + i * stagger, 1.0)
+		return Vector2(position.x + FIRST + i * PITCH, TOP + DROP * (1 - u if alt else u))
+	func tick(p: CharacterBody2D, dt: float) -> void:
+		super(p, dt)
+		queue_redraw()
+	func pilot(p: CharacterBody2D, plan: Dictionary) -> void:
+		var on := riding(p)
+		if p.position.x < position.x - 70 or p.position.x > far_x + 20: return
+		if on >= 0 and p.is_on_floor():
+			aim = on + 1
+			plan.drive = 1
+			plan.jump = true
+			return
+		if p.is_on_floor():
+			if p.position.x > position.x + 14: return
+			plan.jump = false
+			if p.position.x < position.x - 52: return
+			plan.drive = 0
+			plan.hold = true
+			# Would the row make a staircase if it stopped just after takeoff?
+			var from := position.y
+			for i in count:
+				var y := where(.13, i).y
+				if from - y > 62 or y - from > 110: return
+				from = y
+			if from - far_y > 62: return
+			aim = 0
+			plan.drive = 1
+			plan.hold = false
+			plan.jump = true
+			return
+		if not p.cut_spent and p.velocity.y > -400: plan.jump = true
+		if aim < count:
+			var x: float = bodies[aim].position.x - p.position.x
+			plan.drive = 0 if absf(x) < 12 else signf(x)
+	func _draw() -> void:
+		for i in count:
+			var at := where(0, i) - position
+			draw_line(Vector2(at.x - 34, -700), at + Vector2(-34, 0), INK, 3)
+			draw_line(Vector2(at.x + 34, -700), at + Vector2(34, 0), INK, 3)
+			for k in 3: draw_rect(Rect2(at.x - 5, (at.y - 50 - k * 26) if not alt else (at.y + 78 + k * 26), 10, 12), Color("#fff3a8", (.0 if stage.held > 0 else .7) - k * .2))
+
+## A clapboard the size of a door. It opens for less time than you need.
+class Clapper extends Cycle:
+	func build() -> void:
+		style = "clapper"
+		span = 150
+		period = 2.0
+		hold = 1.45
+		tall = 200
+		super()
+	func _quiet() -> float: return hold + (.12 if alt else 0.0)
+	func on() -> bool: return t() < _quiet()
+	func pilot(p: CharacterBody2D, plan: Dictionary) -> void:
+		var x := p.position.x - position.x + span * .5
+		if absf(p.position.y - position.y) > 200 or x > span + 30 or x < -110: return
+		if not p.is_on_floor():
+			if not p.cut_spent and x > -60 and not on(): plan.jump = true
+			return
+		if x < -58: return
+		if x > -14: return
+		if on() or t() > _quiet() + .1: plan.drive = 0
+		else: plan.jump = true
+	func _draw() -> void:
+		var shut := on()
+		var rest := clampf((t() - _quiet()) / .1, 0, 1) * clampf((period - t()) / .12, 0, 1)
+		var lift := 0.0 if shut else 128.0 * rest
+		for side in [-1, 1]:
+			draw_rect(Rect2(side * (span * .5 + 6) - 6, -330, 12, 330), INK)
+			draw_rect(Rect2(side * (span * .5 + 6) - 3, -330, 6, 330), Color("#6b7596"))
+		var y := -tall - lift
+		draw_rect(Rect2(-span * .5, y, span, tall), INK)
+		draw_rect(Rect2(-span * .5 + 5, y + 34, span - 10, tall - 40), Color("#2b3044"))
+		for i in 6:
+			var x := -span * .5 + 4 + i * 24
+			draw_colored_polygon(PackedVector2Array([Vector2(x, y + 28), Vector2(x + 9, y + 6), Vector2(x + 22, y + 6), Vector2(x + 13, y + 28)]), CREAM)
+		for i in 3: draw_rect(Rect2(-span * .5 + 16, y + 54 + i * 34, span - 32 - i * 22, 5), Color("#8b96b5"))
+		draw_rect(Rect2(-span * .5, y + tall - 8, span, 8), RED)
+		for i in 3: draw_rect(Rect2(-29 + i * 22, -tall - 150, 14, 14), MINT if not shut else (GOLD if t() > hold * (i + 1) * .3 else INK))
+
+## The stunt double. He hits every mark you hit, a little later. The gate
+## stays up only while somebody stands on the cross.
+class Double extends Rig:
+	const LAG := 108
+	var gate_x := 0.0
+	var film: Array[Dictionary] = []
+	var body: StaticBody2D
+	var lift := 0.0
+	var waited := 0.0
+	func build() -> void:
+		z_index = 1
+		body = stage.solid(gate_x - 24, position.y - 300, 48, 300)
+		art.gate = Sprite2D.new()
+		art.gate.texture = load("res://assets/environments/filmy/gate.png")
+		art.gate.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		art.gate.scale = Vector2(.42, 1.62)
+		art.gate.position = Vector2(24, 150)
+		body.add_child(art.gate)
+		art.twin = Sprite2D.new()
+		art.twin.region_enabled = true
+		art.twin.region_filter_clip_enabled = true
+		art.twin.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		art.twin.scale = Vector2.ONE * .6
+		art.twin.modulate = Color("#ffb0a0")
+		art.twin.z_index = 4
+		add_child(art.twin)
+	func reset() -> void:
+		film.clear()
+		lift = 0
+		waited = 0
+		art.twin.hide()
+		tick(stage.player, 0)
+	func on_mark(at: Vector2) -> bool: return absf(at.x - position.x) < 34 and absf(at.y - position.y) < 8
+	func tick(p: CharacterBody2D, dt: float) -> void:
+		queue_redraw()
+		if p.position.x > position.x - 420 and p.position.x < gate_x + 60 and not p.dying:
+			film.append({"at":p.position, "pose":p.sprite.region_rect, "up":p.sprite.position.y, "left":p.sprite.flip_h})
+		elif p.position.x > gate_x + 60 and film.size() > 0 and dt > 0: film.pop_back()
+		var pressed := on_mark(p.position)
+		if film.size() > LAG:
+			var shot: Dictionary = film[0]
+			if dt > 0: film.pop_front()
+			art.twin.texture = p.sprite.texture
+			art.twin.region_rect = shot.pose
+			art.twin.flip_h = shot.left
+			art.twin.position = shot.at - position + Vector2(0, shot.up)
+			art.twin.show()
+			pressed = pressed or on_mark(shot.at)
+		else: art.twin.visible = art.twin.visible and film.size() > 0
+		var under := absf(p.position.x - gate_x) < 44
+		var before := lift
+		lift = move_toward(lift, 1.0 if pressed or under and lift > .5 else 0.0, dt * (4.5 if pressed else 2.6))
+		if before == 0 and lift > 0: FX.play(self, "shutter", -8, 1.3)
+		body.position.y = position.y - 300 - lift * 130
+	func pilot(p: CharacterBody2D, plan: Dictionary) -> void:
+		var x := p.position.x - position.x
+		if waited < .8 and x > -8 and x < 60 and p.is_on_floor():
+			plan.drive = 0
+			plan.hold = true
+			waited += 1 / 60.0
+		elif waited >= .8 and p.position.x > gate_x - 66 and p.position.x < gate_x - 30:
+			plan.hold = true
+			if lift < .85: plan.drive = 0
+	func _draw() -> void:
+		var hot := on_mark(stage.player.position) or lift > .3
+		draw_rect(Rect2(-34, -3, 68, 6), INK)
+		for side in [-1, 1]: draw_line(Vector2(-20 * side, -14), Vector2(20 * side, 0), GOLD if hot else RED, 7)
+		draw_rect(Rect2(gate_x - position.x - 34, -312, 68, 16), INK)
+		draw_rect(Rect2(gate_x - position.x - 8, -309, 16, 10), MINT if lift > .8 else RED)
+
+## The director wants it again. Runs the last moments backwards, once.
+class Retake extends Rig:
+	## The stretch before this spot. Leave 460 px whose far end is open ground.
+	var film: Array[Vector2] = []
+	var whole := 0
+	var done := false
+	var back := false
+	func reset() -> void:
+		film.clear()
+		back = false
+	func tick(p: CharacterBody2D, dt: float) -> void:
+		if done: return
+		if back:
+			for i in maxi(3, whole / 45):
+				if film.is_empty(): break
+				p.position = film.pop_back()
+			p.velocity = Vector2.ZERO
+			p.sprite.flip_h = false
+			stage.reeling = .2
+			if film.is_empty():
+				done = true
+				back = false
+				stage.rewinding = false
+			return
+		if p.position.x < position.x - 460: return
+		film.append(p.position)
+		if p.position.x > position.x and p.is_on_floor() and dt > 0:
+			back = true
+			whole = film.size()
+			stage.rewinding = true
+			FX.play(self, "rewind", -3)
+			stage._notify_player("CUT! RETAKE!")
+
+## A dance floor on the beat. Tiles glow first, then they mean it.
+class Disco extends Rig:
+	const PITCH := 90.0
+	var count := 8
+	var beat := .84
+	## The bot's current step and how many ticks of it remain.
+	var choice := 0
+	var left := 0
+	func build() -> void:
+		z_index = 1
+		mark = position + Vector2(-80, 0)
+	func step(ahead := 0.0) -> int: return int((stage.clock + ahead) / (beat * (.86 if alt else 1.0)))
+	func part(ahead := 0.0) -> float: return fposmod((stage.clock + ahead) / (beat * (.86 if alt else 1.0)), 1.0)
+	func red(i: int, n: int) -> bool: return posmod(i + n * (-1 if alt else 1), 3) == 0
+	func hot(x: float, ahead := 0.0) -> bool:
+		if x < 0 or x >= count * PITCH: return false
+		return part(ahead) > .5 and red(int(x / PITCH), step(ahead))
+	func burnt(x: float, ahead := 0.0) -> bool: return hot(x - 11, ahead) or hot(x + 11, ahead)
+	func tick(p: CharacterBody2D, dt: float) -> void:
+		queue_redraw()
+		if part() < part(-dt) and absf(p.position.x - position.x - count * PITCH * .5) < 700: FX.nearby(p, global_position.x, "dhol", -9)
+		if p.is_on_floor() and absf(p.position.y - position.y) < 4 and burnt(p.position.x - position.x): stage.blame(self, "fan")
+	## A short search over walk, leap, wait and step back, a tenth of a second at
+	## a time. Returns whether some way of dancing on from here stays unburnt.
+	func _can(x: float, n: int, seen: Dictionary) -> bool:
+		if x > count * PITCH + 12 or n >= 45: return true
+		var at := Vector2i(roundi(x), n)
+		if seen.has(at): return seen[at]
+		seen[at] = false
+		for move in 4:
+			if _step_ok(x, n, move) and _after(x, n, move, seen):
+				seen[at] = true
+				break
+		return seen[at]
+	## A leap may land a little early or late. Both must leave a way on.
+	func _after(x: float, n: int, move: int, seen: Dictionary) -> bool:
+		if move == 1: return _can(x + 285, n + 10, seen) and _can(x + 300, n + 10, seen)
+		return _can(x + [30, 0, 0, -30][move], n + 1, seen)
+	## Wider than the real contact, so a plan never depends on a perfect frame.
+	func _near(x: float, t: float) -> bool: return hot(x - 17, t) or hot(x + 17, t)
+	func _step_ok(x: float, n: int, move: int) -> bool:
+		if move == 1:
+			# Takeoff takes a few frames too.
+			for i in 7:
+				if _near(x + 5 * i, n * .1 + i / 60.0): return false
+			return not _near(x + 300, n * .1 + 1.03) and not _near(x + 285, n * .1 + .95)
+		for i in range(1, 7):
+			if _near(x + [5, 0, 0, -5][move] * i, n * .1 + i / 60.0 + .02): return false
+		return true
+	func pilot(p: CharacterBody2D, plan: Dictionary) -> void:
+		var x := p.position.x - position.x
+		if not p.is_on_floor(): left = 0
+		if x < -70 or x > count * PITCH + 10 or not p.is_on_floor() or absf(p.position.y - position.y) > 4: return
+		# Finish the step in hand before thinking again.
+		if left > 0:
+			left -= 1
+			plan.drive = [1, 1, 0, -1][choice]
+			plan.jump = choice == 1
+			return
+		var seen := {}
+		for move in 4:
+			if _step_ok(x, 0, move) and _after(x, 0, move, seen):
+				plan.drive = [1, 1, 0, -1][move]
+				plan.jump = move == 1
+				choice = move
+				left = 5 if move != 1 else 2
+				return
+		plan.drive = 0
+	func _draw() -> void:
+		for i in count:
+			var due := red(i, step())
+			var tint: Color = [Color("#7c5cff"), Color("#2fb8d6"), Color("#ff8fd0")][i % 3].darkened(.35)
+			if due: tint = RED if part() > .5 else (GOLD if int(part() * 12) % 2 else Color("#b8862e"))
+			draw_rect(Rect2(i * PITCH, -4, PITCH, 16), INK)
+			draw_rect(Rect2(i * PITCH + 3, -2, PITCH - 6, 11), tint)
+			if due and part() > .5:
+				for k in 4: draw_rect(Rect2(i * PITCH + 8 + k * 21, -20 - 14 * absf(sin(stage.clock * 18 + k)), 9, 26), Color("#ff8a2e", .85))

@@ -16,6 +16,8 @@ const LIST := [
 	{"id":"cricketer", "name":"CAPTAIN", "need":38, "cry":"NOT OUT!", "dust":"#8fc0ff", "line":"Asks for a review after every fall."},
 	{"id":"nani", "name":"NANI", "need":46, "cry":"BETA!", "dust":"#d9c5f7", "line":"Faster than all of you."},
 	{"id":"superstar", "name":"SUPERSTAR", "need":56, "cry":"RETAKE!", "dust":"#ff8a6a", "line":"Does his own stunts. Badly."},
+	{"id":"director", "name":"DIRECTOR", "need":66, "cry":"CUT! CUT!", "dust":"#ffe0a0", "line":"One more take. Always one more."},
+	{"id":"hawaldar", "name":"HAWALDAR", "need":76, "cry":"SEETI BAJA!", "dust":"#d9c08a", "line":"Has been chasing you since Stage 1."},
 	{"id":"bhoot", "name":"BHOOT", "need":-1, "cry":"AGAIN?!", "dust":"#c9f1ff", "line":"Finish any chapter in Ulta mode."},
 ]
 static var current := ""

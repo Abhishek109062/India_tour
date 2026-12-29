@@ -7,8 +7,8 @@ const CHUNKS := 10
 const CUPS := 3
 const TIERS := [1, 1, 2, 1, 2, 2, 3, 2, 3, 3]
 ## Scenes whose chapter script lends its traps, sky and verb.
-const THEMES := [41, 51, 61, 66]
-const NAMES := {41: "ROOFTOPS", 51: "MONSOON", 61: "THE FAIR", 66: "MAGIC HAT"}
+const THEMES := [41, 51, 61, 66, 71]
+const NAMES := {41: "ROOFTOPS", 51: "MONSOON", 61: "THE FAIR", 66: "MAGIC HAT", 71: "FILM SET"}
 ## Empty outside a daily run. The scene reads it when it starts.
 static var run := {}
 static var save_records := true

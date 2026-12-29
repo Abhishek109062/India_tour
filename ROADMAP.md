@@ -63,8 +63,9 @@ Each cycle runs research → plan → build → test → evaluate. Tick a box on
 - [x] Bots clear the next 40 days, fresh and changed
 
 ### Phase 7 · Chapter 8 · Lights, Camera, Panga (71–80)
-- [ ] New verb: shout CUT in mid-air and the set freezes while you keep moving
-- [ ] Ten film-set stages, with a stunt double and scenery that is only paint
-- [ ] Daily chunks from the new chapter
+- [x] New verb: shout CUT in mid-air and the set freezes while you keep moving
+- [x] Ten film-set stages, with a stunt double and scenery that is only paint
+- [x] Daily chunks from the new chapter
+- [x] Two new runners: the Director and the Hawaldar
 
 ### Phase 8 · Evaluate, fix, plan cycle 3

@@ -149,3 +149,47 @@ func _verbs() -> void:
 	p.position = Vector2(860, 599)
 	for i in 80: await physics_frame
 	_check(p.pull < 0 and p.is_on_floor() and absf(p.position.y - level.ty) < 2, "Purple light stands the runner on the ceiling")
+	await _load(71)
+	p = level.player
+	for i in 5: await physics_frame
+	var cuts := []
+	p.shouted.connect(func(): cuts.append(level.clock))
+	for press in 3:
+		Input.action_press("jump")
+		await physics_frame
+		Input.action_release("jump")
+		for i in 8: await physics_frame
+	var lamp: Vector2 = level.rigs[0].bodies[0].position
+	for i in 20: await physics_frame
+	_check(cuts.size() == 1 and level.held > 0 and level.clock == cuts[0] and level.rigs[0].bodies[0].position == lamp, "CUT stops the set once per leap")
+	for i in 90: await physics_frame
+	_check(level.held == 0 and level.clock > cuts[0] and not p.cut_spent, "The set rolls again, and landing readies the next CUT")
+	await _load(74)
+	p = level.player
+	var twin: Rigs.Rig = level.rigs[0]
+	p.position = Vector2(twin.position.x - 200, 599)
+	Input.action_press("move_right")
+	while p.position.x < twin.position.x - 4: await physics_frame
+	Input.action_release("move_right")
+	for i in 60: await physics_frame
+	_check(twin.lift == 1.0, "Standing on the cross lifts the gate")
+	Input.action_press("move_right")
+	while p.position.x < twin.position.x + 300: await physics_frame
+	Input.action_release("move_right")
+	var again := false
+	for i in 80:
+		await physics_frame
+		again = again or (twin.lift == 1.0 and not twin.on_mark(p.position))
+	_check(again, "The double holds the gate a moment later")
+	await _load(75)
+	p = level.player
+	var redo: Rigs.Rig = null
+	for rig in level.rigs:
+		if rig is Rigs.Retake and redo == null: redo = rig
+	p.position = Vector2(redo.position.x - 450, 599)
+	Input.action_press("move_right")
+	while not level.rewinding: await physics_frame
+	Input.action_release("move_right")
+	level.blame(level.rigs[0])
+	for i in 60: await physics_frame
+	_check(redo.done and not level.rewinding and not p.dying and p.position.x < redo.position.x - 400, "A retake sends the runner back unharmed, once")

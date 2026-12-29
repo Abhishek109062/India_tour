@@ -148,6 +148,7 @@ Each new chapter adds one movement verb to [player.gd](scripts/player.gd). All r
 | Kati Patang | Jump again in the air and hold to glide | `can_glide` |
 | Baarish | Swim up with repeated jumps | `water_y`, `afloat()` |
 | Mela | Flip gravity, by light or by hat | `set_pull()`, `can_flip`, `flip_spent` |
+| Lights, Camera, Panga | Shout CUT in the air to freeze the set | `can_cut`, `cut_spent`; the stage owns `held` |
 
 ### Daily run
 

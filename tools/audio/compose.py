@@ -167,6 +167,13 @@ def music():
 		"1'---7- 6----- 6---5- 4----- 5---4- 3---5- 4-3-2- 1-----", bell, .5)
 	t.line("1-----3-----4-----5-----", harmonium, .16, 1); t.save("mela")
 
+	t = Track(132, 207.65, MAJOR, 16)	# The film set: a retro title song that is far too pleased with itself
+	t.beat("D.N.G.N. D.NND.N.", .8); t.beat("S.S.S.S.", .5); t.beat("........ ......CC", .5)
+	t.line("1.1.5,.5,. 6,.6,.3,.3,. 4,.4,.1.1. 5,.5,.7,.7,.", bass, .7, -1)
+	t.line("5---3-5- 1'-----7- 6---5-3- 5------- 4---3-4- 6-----5- 4---3-2- 3-------"
+		"5---3-5- 1'-----2'- 3'---2'-1'- 6------- 4-5-6-1'- 7-6-5-4- 3---2-7,- 1-------", shehnai, .42)
+	t.line("..5.5... ..6.6... ..4.4... ..5.5...", harmonium, .22, 1); t.save("filmy")
+
 def fit(x, peak=.8): return x / (np.abs(x).max() + 1e-9) * peak
 
 def sweep(f0, f1, dur, shape=1.0):
@@ -199,6 +206,8 @@ def effects():
 	S["medal"] = join(*[(.075 * k, tone(f, .45, BELL, a=.001) * env(int(.45 * SR), .001, .13)) for k, f in enumerate((1047, 1319, 1568, 2093))])
 	S["wah"] = join((0, tone(330, .5, HARMONIUM, .4, .03, .1) * np.interp(np.arange(int(.5 * SR)), [0, .2 * SR, .5 * SR], [.3, 1, .2])), (.16, tone(247, .55, HARMONIUM, .8, .03, .2)))
 	S["drip"] = sweep(600, 1500, .07, .5) * env(int(.07 * SR), .004, .03)
+	S["clap"] = join((0, hiss(.05, 5200, .0004, .008) * 2.2), (0, sweep(980, 420, .09) * env(int(.09 * SR), .0005, .02) * .9), (.045, hiss(.12, 1600, .001, .03) * 1.1))
+	S["rewind"] = join(*[(.05 * k, sweep(700 + 130 * k, 1500 + 150 * k, .06, .5) * env(int(.06 * SR), .004, .03) * .5) for k in range(11)], (0, hiss(.62, 4200, .2, .5) * .35))
 	for name, x in S.items():
 		x = fit(x); x = np.interp(np.arange(0, len(x), SR / 24000), np.arange(len(x)), x)
 		write(ROOT / "assets/sounds" / f"{name}.wav", x); print(f"{name}: {len(x)/24000:.2f}s")

@@ -25,6 +25,8 @@ const THEMES := {
 		"props":[["stall",170,1.5],["lamp",350,1.3],["sign",1100,1.3],["taxi",690,1.1]]},
 	"mela": {"ground":"wall_a", "toy":"topi", "elder":"superstar",
 		"props":[["wheel",180,1.9],["stall_a",690,1.3],["bulbs",380,1.4],["stall_b",1130,1.5]]},
+	"filmy": {"ground":"wall_a", "toy":"megaphone", "elder":"director",
+		"props":[["stand",170,1.7],["camera",350,1.5],["poster",690,1.1],["chair",1130,1.5]]},
 }
 var juttis: Node2D
 var stamp_prop: Node2D

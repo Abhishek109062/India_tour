@@ -41,6 +41,12 @@ const BOOK := [
 	"intro":[["ANNOUNCEMENT", "Golu, wherever you are, come to the main stage.","station_chime"],
 		["YOU", "Golu? That’s my cousin! I looked away for one jalebi!","wah"],
 		["JAADUGAR", "Seek him, beta. But at my mela, up is down.","flip"]]},
+	{"title":"Lights, Camera, Panga", "short":"FILM SET", "first":71,
+	"scene":"res://scenes/filmy_%02d.tscn", "night":true, "floor_sound":"wood", "theme":"filmy", "music":"filmy",
+	"controls":"Swipe up to jump   •   Swipe again in the air to shout CUT!",
+	"intro":[["HAWALDAR", "Lost children, this way. Oh. This is a film shoot.","station_chime"],
+		["DIRECTOR", "You! Same height, same shirt! My stunt double has run away!","clap"],
+		["YOU", "Stunts? I only came for my cousin. Which way is out?","wah"]]},
 ]
 const CHAPTER_SIZE := 10
 ## Set by the chapter map. Stage scenes read it when they start.
@@ -55,6 +61,7 @@ const PAR := {
 	41: 22.0, 42: 24.0, 43: 28.0, 44: 29.0, 45: 30.0, 46: 37.0, 47: 39.0, 48: 40.0, 49: 37.0, 50: 47.0,
 	51: 23.0, 52: 24.0, 53: 32.0, 54: 31.0, 55: 41.0, 56: 40.0, 57: 44.0, 58: 48.0, 59: 48.0, 60: 59.0,
 	61: 20.0, 62: 26.0, 63: 29.0, 64: 29.0, 65: 30.0, 66: 33.0, 67: 44.0, 68: 51.0, 69: 42.0, 70: 63.0,
+	71: 25.0, 72: 28.0, 73: 32.0, 74: 30.0, 75: 47.0, 76: 40.0, 77: 39.0, 78: 46.0, 79: 48.0, 80: 62.0,
 }
 const STORY_LINES := {
 	1: ["HOME LANE", "Didi left her train ticket! Reach Central Station."],
@@ -127,6 +134,16 @@ const STORY_LINES := {
 	68: ["BATTI GUL", "The purple light keeps going out."],
 	69: ["JAADUGAR", "He wants his hat back."],
 	70: ["GOLU KAHAN HAI", "There he is! Near the last ride!"],
+	71: ["SCENE ONE", "Shout CUT in the air. Everyone stops except you."],
+	72: ["NAKLI SET", "Half this set is only painted. The budget is over."],
+	73: ["CLAPBOARD", "It is only a clapboard. It is also two storeys tall."],
+	74: ["BODY DOUBLE", "He does whatever you did. A little late."],
+	75: ["RETAKE", "The director did not like that. Again!"],
+	76: ["ITEM NUMBER", "Stay off the red tiles. Smile."],
+	77: ["GAADI UDAO", "The jeep is supposed to stop."],
+	78: ["PAURANIK", "Mythology shoot. The arrows find you."],
+	79: ["CLIMAX", "The set is on fire. Keep rolling!"],
+	80: ["PICTURE ABHI BAAKI HAI", "Last shot. Somebody is stealing the exit."],
 }
 
 
