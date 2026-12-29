@@ -1,0 +1,39 @@
+cue	seconds	max_ms	rms_db	prompt
+walk_a	0.5	136	-22	One light rubber chappal footstep on dry pavement, a soft heel pat with a tiny gritty toe scuff. Close and quiet.
+walk_b	0.5	143	-22	One light rubber chappal footstep on dry pavement, slightly softer toe first, a faint slap of the sandal strap. Close and quiet.
+metal_a	0.5	162	-22	One sneaker tread on a steel footbridge stair. Soft rubber tick over a short hollow metal knock. Damped.
+metal_b	0.5	159	-22	One slightly deeper rubber sandal step on the same steel footbridge. Dull, springy, brief metallic body.
+wood_a	0.5	154	-22	One quick light sandal step on thin carpet over a hollow plywood wedding stage. A woody muted tok.
+wood_b	0.5	166	-22	One muted rubber sole pat on carpeted stage boards, a deeper round wooden knock with a trace of fabric.
+leap	0.5	236	-18	A single bright Indian tabla na with a soft fingertip pitch lift, just a breath of cotton cloth flicking upwards. Airy and agile.
+landing	0.5	215	-19	Two sandals land together on a hard floor in one soft, compact double thup. A touch of dusty grit. Warm and grounded.
+jump	0.5	191	-19	A quick rising pluck on an Indian tumbi with a soft finger mute. A tiny, nimble arcade hop.
+skid	0.5	291	-20	A rubber sandal loses traction and skids across dusty stone, a very short papery shff with a soft squeak at the end.
+tap	0.5	99	-20	A fingertip tapping a small polished wooden carrom striker. One precise, delicate dry tick.
+checkpoint	0.6	395	-19	A tiny polished brass handbell ding over one muted tabla tap, warm, reassuring, quickly damped.
+ticket	0.9	760	-18	A crisp paper train ticket punch ka-chik followed immediately by two bright brass ghungroo bells ringing together. Delightful reward.
+retry	0.5	253	-19	Two very quick muted dholak finger strokes, low then high, a jaunty pickup with a soft ending.
+victory	1	955	-17	A tiny joyous Indian wedding flourish. Three ascending tumbi plucks with a final dholak accent and brass bell shimmer. Resolve immediately.
+fall	0.7	535	-18	A comical falling bansuri air slide, descending swiftly from mid pitch to a low puff. Warm and breathy.
+ouch	0.5	299	-18	A comic padded whump with a cheeky low tabla bayan pitch bend downwards, short, warm, no human voice.
+slap_thud	0.5	218	-18	One flat slap against a stuffed cloth bag. Snappy canvas smack over a light, low thud.
+boing	0.5	371	-18	A taut canvas awning springs upwards with one quick elastic twang, bright and springy like a plucked rubber band.
+auto_horn	0.7	554	-20	An Indian auto rickshaw horn gives two playful nasal peeps in quick succession. Medium distance, rounded midrange, isolated from traffic.
+pothole_open	0.5	322	-19	A loose stone paver gives way with a short clunk and a few grains of gravel tumbling into a hollow drain.
+cow_moo	0.9	794	-19	A single short inquisitive Indian street cow moo, soft, throaty and slightly rising. Isolated animal.
+spray	0.8	620	-20	One short pressurised water jet spurts from a street pipe with a wet pop, bursts into droplets and cuts out quickly.
+mirror_warp	0.6	465	-19	A glassy reverse sparkle folds into a single shimmering santoor string pluck, quick playful magic portal.
+shutter	0.7	571	-20	A small corrugated metal shop shutter rattles upward quickly with a textured clatter and a damped stop.
+shutter_clank	0.5	221	-19	One compact steel shop shutter bottom bar slams into its latch. A sharp ka-chunk with very little ring.
+phatak_ding	0.6	470	-20	A single railway level crossing warning bell strike, mechanical bronze clang with a rounded short decay.
+station_chime	0.8	707	-19	An Indian train station announcement chime, two clear mellow vibraphone tones a fourth apart, high then low, no announcement.
+tt_whistle	0.7	522	-21	One brief railway guard whistle with a fluttering pea, softened by distance. Clear, rounded, restrained treble.
+roll	0.7	497	-20	A small heavy trolley wheel quickly rattles over three joints in a smooth tiled station floor. Low textured rolling sound.
+shunt	0.7	524	-19	A miniature railway handcart changes direction. Two weighty steel coupling clunks with a tiny wheel scrape, quick and close.
+crack	0.5	290	-19	One thin dry timber board cracks underfoot, splintery sharp snap then a soft woody knock.
+swing	0.6	428	-19	A canvas duffle bag swings past close to the ear with an airy swish and a tiny zipper pull clinking once.
+shadow	0.7	558	-20	A playful spooky rush of air over a low resonant tabla bayan bend, a fast, soft breath closing in from behind.
+sweep	0.7	531	-20	A narrow electronic inspection beam sweeps past in one descending filtered glassy zhoop. Soft edges, clearly pitched.
+zap	0.5	214	-21	One short dry static spark with a rubbery electrical bzzip, clipped and mid pitched, gentle high end.
+camera	0.5	201	-19	One mechanical SLR camera shutter clicks, a clear quick two-part mirror slap and spring release, intimate crisp photo snap.
+dhol	0.6	411	-17	A single emphatic Punjabi wedding dhol stroke with both sticks, deep bouncing bass skin and a sharp wooden attack together.

@@ -1,5 +1,7 @@
 # ForgeGUI asset prompts
 
+This is a reusable art reference. The [handoff](HANDOFF.md) tracks shipped assets and the active build. Office sketches are optional ideas for a future story.
+
 Use assets/references/gameplay-concept.png as the style reference. Generate one asset or tightly related set at a time. Requested sizes and transparency are output goals; inspect exports before treating them as game-ready. If animation generation is inconsistent, approve a single idle character first and use it as the reference for every subsequent pose.
 
 ## Shared style instructions
@@ -56,7 +58,7 @@ Create one original black-and-yellow Indian auto-rickshaw facing right, strict s
 
 Create one original adult Indian chai vendor NPC standing behind an imaginary counter, friendly moustached face, cream shirt and simple brown apron. Full body visible, transparent 64 × 64 frame, matching the approved player's scale and art style. No actual counter, cups, text or scenery. Follow the shared style instructions.
 
-## Railway expansion — later
+## Railway reference
 
 ### 11. Railway environment assets
 
@@ -68,7 +70,7 @@ Generate separately: repeating station platform top tile (64 × 64); dark moving
 
 Create a background-only Indian railway station in flat side-view pixel art, 1280 × 720 composition. Muted teal station roof and distant blue passenger train, simple windows and restrained city silhouettes. Clear quiet foreground gameplay area. No walkable foreground platforms, people, signs with text, exit doors or HUD. Low contrast so foreground hazards remain obvious. Follow the shared style instructions, but use an opaque background.
 
-## Office expansion — later
+## Office concept
 
 ### 13. Office props and tiles
 

@@ -6,3 +6,5 @@ export.cfg
 export_presets.cfg
 *.apk
 *.aab
+# Source takes and private continuation files stay outside the game.
+builds/sound-sources/
