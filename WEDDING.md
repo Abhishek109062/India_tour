@@ -82,6 +82,20 @@ Godot desktop, 60 physics ticks/s, simulated joystick and swipes, all tickets, n
 
 The [stage controller](scripts/wedding.gd) uses `COURTS` to define the distance between encounters and ordered keys. Entry saves at court start +160. Later safe landings save at the previous centre +430, before the next trigger. The 36 courtyard keys extend the 23 opening keys. A fall belongs to the nearest crossing. Direct contact belongs to the moving object or its route. Retry changes only the affected encounter. Moving hazards accelerate or shift, drops happen earlier, overhead props stay down longer, flashes and jets repeat, drums launch higher and the portrait mat widens. The encore light stays red until 2.42 s instead of 1.85 s. The fake beat plays at 1.24 s. All audio cues have visual counterplay.
 
+## Lobbies
+
+Added in cycle 3. A lobby now stands between the arch and each courtyard, with a checkpoint at its far end. `court_door` is the lobby’s left edge and `court_start` still marks the courtyard, so older positions keep their meaning. See [visiting traps](GAME_SYSTEM.md#visiting-traps) for how they share this chapter’s retry memory.
+
+| Stage | In the lobby | After a miss |
+| --- | --- | --- |
+| 21 | A cold-fire pot sprays as you reach it | It sprays twice |
+| 22, 27 | The videographer’s drone dives at your shadow. Keep moving | It aims ahead of you. Pause as it commits |
+| 23, 26 | A dance floor. Tiles glow, then burn on the beat | The lit tiles travel the other way, faster |
+| 24, 28 | An uncle who leaps when the mood takes him. Pass underneath | He sits longer, on another beat |
+| 25 | Cold fire, then the uncle | Each changes by itself |
+| 29 | Cold fire, then the drone | Each changes by itself |
+| 30 | Dance floor, then the uncle | Each changes by itself |
+
 ## Trap memory
 
 `_rule()` registers the marker, text and type. `_miss_trap()` forwards real contact or fall ownership to the shared `_miss()`. `_retry()` derives changes from this run’s clues, restores platform collision and resets clocks. `returning` and `player.spawn` keep the shoe, direction and route unlock. Pause stops the room and its riders together. Reopening the scene discards the run. Markers are hidden on the first approach. A plate indicates a jump and a badge marks a decision.

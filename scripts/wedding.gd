@@ -292,6 +292,7 @@ func _reset_room() -> void:
 	if street_number in [23,27]: ride_origin = planks.ride.position
 	if retry_clues.has("carriage"): retry_clues.carriage.position.x = 1035
 	if street_number == 21: direction = 1
+	if guests: guests.reset()
 	if in_court:
 		direction = 1
 		_reset_court()
@@ -801,6 +802,8 @@ const COURTS := [
 var in_court := false
 var court_done := false
 var court_start: int
+## The lobby in front of the first piece starts here. See guests.gd.
+var court_door: int
 var court_exit: int
 var centres := {}
 var models := {}
@@ -808,14 +811,15 @@ var models := {}
 func _build_court() -> void:
 	var plan: Array = COURTS[street_number-21]
 	var pitch: int = plan[0]
-	court_start = aisle+400
+	court_door = aisle + 400
+	court_start = court_door + Guests.LOBBY[street_number]
 	court_exit = court_start+300+pitch*plan[2].size()
 	var last_arch := gate_text.text
 	if street_number != 21: gate_text.text = plan[1]
-	_wedding_prop("backdrop",court_start,0,court_exit-court_start+400,street_number,"court_sky").z_index = 0
-	_decor(Decor.Part.HALL,court_start,0,street_number-21,court_exit-court_start+400)
-	_deck(court_start,court_start+300,584)
-	_sign(self,plan[1],court_start+150,318)
+	_wedding_prop("backdrop",court_door,0,court_exit-court_door+400,street_number,"court_sky").z_index = 0
+	_decor(Decor.Part.HALL,court_door,0,street_number-21,court_exit-court_door+400)
+	_deck(court_door,court_start+300,584)
+	_sign(self,plan[1],court_door+150,318)
 	_decor(Decor.Part.GUEST,court_start+72,584,3)
 	var edge := court_start+300
 	for key in plan[2]:
@@ -931,7 +935,7 @@ func _enter_court() -> void:
 	player.level_width = court_exit+240
 	player.exit_x = player.level_width+1000
 	world_width = player.level_width
-	_save(court_start+160,584)
+	_save(court_door+160,584)
 	player.position = player.spawn
 	player.velocity = Vector2.ZERO
 	player.sprite.flip_h = false
@@ -946,7 +950,7 @@ func _follow_camera(target: float) -> void:
 		super._follow_camera(target)
 		return
 	var half := get_viewport_rect().size.x/(2*camera.zoom.x)
-	super._follow_camera(maxf(target,court_start+half))
+	super._follow_camera(maxf(target,court_door+half))
 
 func _reset_court() -> void:
 	if fugitive:
@@ -971,7 +975,7 @@ func _nearest_key(x: float) -> String:
 	return pick
 
 func _tick_court(p: Vector2,dt: float) -> void:
-	player.position.x = maxf(p.x,court_start+38)
+	player.position.x = maxf(p.x,court_door+38)
 	var grounded := bool(player.is_on_floor())
 	if street_number==29 and not recovered: _pursue_shoe(p,dt)
 	if street_number==30 and not recovered and (p.x>=court_exit-110 or flags.has("celebrate")):

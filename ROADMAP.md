@@ -83,8 +83,13 @@ Each cycle runs research → plan → build → test → evaluate. Tick a box on
 - [ ] Note where players quit, and which first misses get a laugh. Retune those first
 
 ### Phase 10 · Bring the best ideas back to Chapters 1–4
-- [ ] Give each early chapter one stage that uses a later rig, such as the double in the office
-- [ ] Lend street, railway and wedding traps to the daily run
+- [x] A host that lets hand-built stages carry stage-kit traps with their own retry memory
+- [x] Visiting traps in 38 of the 40 stages, with new ground or lobbies in 31 of them. Stages 10 and 20 were full already
+- [x] Three new traps (cricket ball, lemon charm, train-door crowd) and original art for goats, buckets, drones, paper planes and more
+- [x] Later rigs brought back: the double and the retake in the office, the dance floor at the wedding
+- [x] Street, railway, wedding and office traps lent to the daily run
+
+**What the evaluation found.** The early chapters had long quiet walks between ideas, and those are now used. The cricket ball works best on paper because it punishes the reflex jump itself, then reverses. Whether that reads as a joke in the very first stage is a question for Phase 9.
 
 ### Phase 11 · Reasons to return
 - [ ] Streak rewards that change looks, never difficulty

@@ -34,6 +34,20 @@ Each trap remembers its own failures for the current run. A fresh street has no 
 
 Keep the changed pattern consistent on further attempts. Hole shifts lock once triggered. A marker shows the hazard or takeoff area, and the player still has to read its movement. Selecting the stage anew clears these clues.
 
+## Visiting traps
+
+Everyday trouble added in cycle 3. Streets 01–04 gained a new stretch with houses and its own checkpoint before the exit. Streets 05–09 use quiet corners. Street 10 is full already. See [visiting traps](GAME_SYSTEM.md#visiting-traps) for how they share this chapter’s retry memory.
+
+| Street | First encounter | After a miss |
+| --- | --- | --- |
+| 01 | Gully cricket. The ball rolls at your feet, then leaps at the height of a jump. Run under it. | It stays low and comes faster. Now jump. |
+| 02 | An aunty upstairs drops a bucket where you were about to be. Stop short. | A second bucket lands where you waited. Stop earlier. |
+| 03 | A gas cylinder rolls in. Jump it. | It stops for a think, then charges. |
+| 04 | A lemon and chillies on the road. Step on the charm and a flower pot finds you. Then another balcony. | A second charm lies where the usual jump lands. Jump early, then again. |
+| 05, 07 | A goat stands in the lane, then hops higher than you can. Pass underneath. | It stands longer, on another beat. |
+| 06 | The cricketers again, after the auto. | The low, fast ball. |
+| 08, 09 | Pigeons burst up when you come close. Let them go first. | They burst twice. |
+
 ## Replays
 
 Each street has one optional golden ticket. Pick it up and clear that street to bank it. A death retains the current punch and restarts from the latest checkpoint. Selecting another street starts a fresh run there. Returning to the active stop resumes play. The [chapter map](builds/gestures/route.png) shows the fewest attempts per clear and tickets already banked. All ten streets remain selectable. Records live in `user://street_records.cfg`.

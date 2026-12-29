@@ -22,6 +22,7 @@ func _physics_process(_delta: float) -> bool:
 		level.save_records = false
 		level.records = records
 		stage += 1
+		if stage > 11: print("Time ", stage - 1, " ", ticks / 60.0)
 		ticks = 0
 		fired.clear()
 		if stage == 21:
@@ -40,7 +41,7 @@ func _physics_process(_delta: float) -> bool:
 	var p = level.player
 	var x: float = p.position.x
 	var y: float = p.position.y
-	if ticks >= 1600 or p.dying:
+	if ticks >= 2600 or p.dying:
 		return _fail("stalled or hit: %s" % level.pending_helper)
 	if p.entering and not level.punch.collected:
 		return _fail("missed ticket")
@@ -123,9 +124,10 @@ func _physics_process(_delta: float) -> bool:
 			jump = true
 			fired[mark] = true
 			break
-	_key("move_right", move == 1)
-	_key("move_left", move == -1)
-	_key("jump",jump)
+	var plan := route_input.visit(level, move, jump)
+	_key("move_right", plan[0] == 1)
+	_key("move_left", plan[0] == -1)
+	_key("jump", plan[1])
 	return false
 
 func _key(action: String, pressed: bool) -> void:

@@ -313,7 +313,7 @@ func _run() -> void:
 				_at(c)
 			await _retry_at(key,170)
 			count += 1
-			_check(level.in_court and level.player.spawn.x>level.court_start and level.punch.collected and level.rematch.size()==count,"Court progress and isolated memory "+key)
+			_check(level.in_court and level.player.spawn.x>level.court_door and level.punch.collected and level.rematch.size()==count,"Court progress and isolated memory "+key)
 			if c+850<level.court_exit:
 				_at(c+430)
 				await _frames(5)

@@ -4,6 +4,7 @@ extends "res://scripts/main.gd"
 ## and an autopilot hint. See STAGE_KIT.md.
 const Rigs = preload("res://scripts/kit_rigs.gd")
 const Daily = preload("res://scripts/daily.gd")
+const Visitors = preload("res://scripts/guest_rigs.gd")
 const FLOOR := 600.0
 var rules := {}
 var rematch := {}
@@ -310,18 +311,68 @@ func _build_daily() -> void:
 	dice.seed = hash("chakkar-%d" % Daily.run.seed)
 	roof(640)
 	var last := -1
-	var all := _chunks()
-	for tier in Daily.TIERS:
+	var own := _chunks()
+	var visits := _visits()
+	var seen := []
+	for slot in Daily.TIERS.size():
+		var tier: int = Daily.TIERS[slot]
+		if slot in Daily.VISITS:
+			# A street, station, wedding or office drops in on the day's theme.
+			var open := []
+			for i in visits.size():
+				if visits[i][0] == tier and not i in seen: open.append(i)
+			seen.append(open[dice.randi_range(0, open.size() - 1)])
+			visits[seen[-1]][1].call()
+			roof(170, FLOOR)
+			save()
+			continue
 		var choices := []
-		for i in all.size():
-			if all[i][0] == tier and i != last: choices.append(i)
+		for i in own.size():
+			if own[i][0] == tier and i != last: choices.append(i)
 		last = choices[dice.randi_range(0, choices.size() - 1)]
-		all[last][1].call()
+		own[last][1].call()
 		roof(170, FLOOR)
 		save()
 	finish(560)
 	ticket_at = Vector2(-900, -900)
 	chai_at = saves[4] - Vector2(30, 0)
+
+## Traps on loan from Chapters 1 to 4, on flat ground.
+func _visits() -> Array:
+	return [
+		[1, func():
+			Visitors.ball(self, cx + 60, cy, 700)
+			roof(860)],
+		[1, func():
+			Visitors.falling(self, cx + 330, cy, "suitcase", "Excess baggage!")
+			roof(520)],
+		[1, func():
+			Visitors.hopper(self, cx + 300, cy, "goat", roll(0, 20) * .1)
+			roof(480)],
+		[2, func():
+			Visitors.crowd(self, cx + 260, cy, roll(0, 20) * .1)
+			Visitors.crowd(self, cx + 640, cy, roll(0, 20) * .1)
+			roof(860)],
+		[2, func():
+			Visitors.totka(self, cx + 240, cy)
+			roof(760)
+			gap(roll(140, 180))
+			roof(280)],
+		[2, func():
+			Visitors.diver(self, cx + 60, cy, "drone", "Best angle, sir!", 760)
+			roof(900)],
+		[3, func():
+			roof(120)
+			Visitors.disco(self, cx, cy)
+			roof(860)
+			Visitors.hopper(self, cx + 200, cy, "uncle", roll(0, 20) * .1)
+			roof(420)],
+		[3, func():
+			Visitors.double(self, cx + 440, cy)
+			roof(980)
+			Visitors.roller(self, cx + 40, cy, "jar", "Stay hydrated!", 760)
+			roof(900)],
+	]
 
 func _open_daily() -> void:
 	# Restarting from the pause page reuses the course, but only as practice.

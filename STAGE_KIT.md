@@ -36,6 +36,8 @@ Leave `key` empty for scenery and recoverable jokes, such as the monkey.
 
 `_chunks()` returns `[tier, builder]` pairs. Tier 1 is gentle, 3 is late. A daily course draws ten in the order set by `Daily.TIERS`, with a checkpoint before each, so every chunk must start and end on plain ground at any height. Use `roll(low, high)` for every random choice; it reads the day's seed, so everyone gets the same course. If two rolls limit each other, such as a tide and the wall above it, derive one from the other. Add the chapter's first stage to `Daily.THEMES` and `NAMES`.
 
+Slots 2, 5 and 9 are lent to traps from Chapters 1–4, listed in `_visits()` in `kit.gd`. Add to that list with the makers in `guest_rigs.gd`.
+
 Check at least 40 days in both forms: `play_kit.gd -- --daily 20816-20822`, then again with `--rematch`.
 
 ## Checking a stage

@@ -80,7 +80,7 @@ func _physics_process(_dt: float) -> bool:
 			level._reset_room()
 	ticks += 1
 	var p = level.player
-	if p.dying or ticks > 6500:
+	if p.dying or ticks > 7500:
 		return _fail("Hit or stalled at %s (court=%s, hint=%s)" % [p.position, level.in_court, level.pending_helper])
 	if (p.entering or p.finished) and not mem.has("done"):
 		mem.done = true
@@ -131,7 +131,7 @@ func _physics_process(_dt: float) -> bool:
 					elif x >= le + 730.0 and x < le + 780.0 and p.is_on_floor() and not mem.has("s2j"):
 						mem.s2j = true; do_jump = true
 			36:
-				if not level.quiet2_open and x < le + 1500.0:
+				if not level.quiet2_open and x > le and x < le + 1500.0:
 					drive = 1 if (ticks % 2 == 0 and level.noise_db < 75.0) else 0
 			37:
 				if not level.bell2_open:
@@ -286,7 +286,8 @@ func _physics_process(_dt: float) -> bool:
 			var adj2: Array = _dodge_traps(level.open_traps, p.position, drive, 0.0)
 			drive = adj2[0]; do_jump = do_jump or adj2[1]
 
-	_drive_and_jump(drive, do_jump)
+	var plan := route.visit(level, drive, do_jump) if level.in_court else [drive, do_jump]
+	_drive_and_jump(plan[0], plan[1])
 	return false
 
 func _fail(reason: String) -> bool:

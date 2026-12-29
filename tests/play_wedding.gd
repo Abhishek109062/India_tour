@@ -34,7 +34,7 @@ func _physics_process(_dt: float) -> bool:
 			level._reset_room()
 	ticks += 1
 	var p = level.player
-	if p.dying or ticks > 3400: return _fail("Hit or stalled: " + level.pending_helper)
+	if p.dying or ticks > 4600: return _fail("Hit or stalled: " + level.pending_helper)
 	if (p.entering or p.finished) and not jumped.has("time"):
 		jumped.time = true
 		print("Time ",stage," ",ticks/60.0)
@@ -145,8 +145,6 @@ func _physics_process(_dt: float) -> bool:
 				else:
 					if x>=417 and jumped.has(416) and level.timers.get("ribbon",0)<(1.87 if changed else .62): drive = 0
 					marks = [416,1165,1470,1770]
-	route.send(root,"move_left",drive<0)
-	route.send(root,"move_right",drive>0)
 	var jump := false
 	for mark in marks:
 		if jumped.has(mark): continue
@@ -155,7 +153,10 @@ func _physics_process(_dt: float) -> bool:
 			jump = true
 		break
 	if jump: print("  takeoff ",p.position)
-	route.send(root,"jump",jump)
+	var plan := route.visit(level, drive, jump) if level.in_court else [drive, jump]
+	route.send(root,"move_left",plan[0]<0)
+	route.send(root,"move_right",plan[0]>0)
+	route.send(root,"jump",plan[1])
 	return false
 
 func _fail(reason: String) -> bool:

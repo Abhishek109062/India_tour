@@ -31,6 +31,20 @@ The intro, map and pause card carry the story. Players see the actual moving mac
 | 19 · Signal Sweep | The first post sweeps once. The next two sweep twice. Moving horizontally through red at foot height is lethal. | Only the missed post waits 1.02 s instead of 0.72 s, then sweeps out and back. The bars show remaining passes. Stop or jump clear. |
 | 20 · Last Local | Sleepers, switching steps, a pursuing shadow and a departing train share one course. | Each keeps separate memory. Miss the final gap and the striped landing pulls back 52 px. Jump at the plate. The train resets at the last checkpoint. |
 
+### Visiting traps
+
+Added in cycle 3. Stages 11, 12, 14 and 16–19 have a longer last platform with a checkpoint. Stages 13 and 15 use their lower deck. Stage 20 is unchanged. See [visiting traps](GAME_SYSTEM.md#visiting-traps) for how they share this chapter’s retry memory.
+
+| Stage | First encounter | After a miss |
+| --- | --- | --- |
+| 11, 15, 17, 19 | Train doors open on a count of three lamps and the crowd pours out. Let them off first. On 15 you meet it running left. | They come at another beat and stay longer. |
+| 12, 13, 18 | A suitcase falls from the roof ahead of you. | A second one covers the place you waited. |
+| 14, 17 | A porter’s cart rolls in. Jump it. | It stops, then charges. |
+| 16 | Platform cricket, with your shadow behind you. No time to stand still. | The ball stays low. |
+| 18 | Pigeons under the roof, before the suitcase. | They burst twice. |
+
+The shadow on Stage 16 starts again from the new checkpoint (`shadow_2960`).
+
 ### Implementation map
 
 [railway.gd](scripts/railway.gd) builds the route and owns the physics clock. [rail_traps.gd](scripts/rail_traps.gd) handles sleepers, trolleys and scanner drawing and collision. Keys are scoped to one stage scene. Indices start at zero.

@@ -6,6 +6,8 @@ const PATH := "user://chakkar.cfg"
 const CHUNKS := 10
 const CUPS := 3
 const TIERS := [1, 1, 2, 1, 2, 2, 3, 2, 3, 3]
+## Slots lent to traps from Chapters 1 to 4.
+const VISITS := [1, 4, 8]
 ## Scenes whose chapter script lends its traps, sky and verb.
 const THEMES := [41, 51, 61, 66, 71]
 const NAMES := {41: "ROOFTOPS", 51: "MONSOON", 61: "THE FAIR", 66: "MAGIC HAT", 71: "FILM SET"}

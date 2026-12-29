@@ -71,6 +71,8 @@ func _settle() -> void:
 	if CHAI.has(id) or level.has_method("chai_spot"):
 		chaiwala = Local.new("chaiwala", true)
 		chaiwala.position = CHAI[id] if CHAI.has(id) else level.chai_spot()
+		# These stops lie behind the lobby, so they move with it.
+		chaiwala.position.x += level.Guests.LOBBY.get(id, 0)
 		add_child(chaiwala)
 	if not Chapters.BOOK[Chapters.chapter(id)].get("office", false):
 		for part in [.33, .62]: _flock(level.player.level_width * part, start.y)

@@ -19,6 +19,8 @@ var missed_switch := -1
 var fan_origins: Array[Vector2] = []
 var shadow_ticks := 0
 var width: int
+## New platform at the end, before the coach. See guests.gd.
+var more := 0
 var clock := 0.0
 var train: Node2D
 var destination: Vector2
@@ -46,7 +48,8 @@ var departing := false
 const TRAIN_START := 3280.0
 
 func _ready() -> void:
-	width = WIDTHS[street_number - 11]
+	more = Guests.EXTRA.get(street_number, 0)
+	width = WIDTHS[street_number - 11] + more
 	sky_sprite = GameFX.add_sky_backdrop(self, Color.WHITE, 10)
 	sky_sprite.modulate = [Color("#8587a7"), Color("#6e85ac"), Color("#617d8f"),
 		Color("#997d95"), Color("#737ca6"), Color("#ae8091"), Color("#bb927e"),
@@ -163,8 +166,8 @@ func _flight(left: int, top: int, up := false) -> void:
 func _footbridge() -> void:
 	_stairs()
 	_descent()
-	_deck(2230,600,370,Art.GOLD)
-	_door(2470,600)
+	_deck(2230,600,370 + more,Art.GOLD)
+	_door(2470 + more,600)
 	board = _sign("EXPRESS ↑",978,530)
 	_fan(1800,224)
 
@@ -176,8 +179,8 @@ func _flip_steps() -> void:
 	_sign("PF 3",1305,336)
 	for i in range(3):
 		_flip_deck(1650 + i*320,360 + i*80,i%2)
-	_deck(2610,600,370,Art.GOLD)
-	_door(2850,600)
+	_deck(2610,600,370 + more,Art.GOLD)
+	_door(2850 + more,600)
 	_set_bank(0)
 
 func _flip_deck(x: int, y: int, colour: int) -> void:
@@ -215,7 +218,7 @@ func _left_luggage() -> void:
 	_deck(0,310,310,Art.GOLD)
 	_deck(425,390,500)
 	_deck(1040,470,500,Art.GOLD)
-	_deck(1655,550,695)
+	_deck(1655,550,695 + more)
 	for pos in [Vector2(462,390), Vector2(1112,470)]:
 		var light := ColorRect.new()
 		light.size = Vector2(48,10)
@@ -237,7 +240,7 @@ func _left_luggage() -> void:
 		_art(Art.Part.MOTOR, pivot.position + Vector2(0,28))
 		bags.append(bag)
 	_fan(1930,511)
-	_door(2210,550)
+	_door(2210 + more,550)
 
 func _shuffle() -> void:
 	player.position.x = 270
@@ -260,8 +263,8 @@ func _shadow_seat() -> void:
 	_flight(1430,280)
 	_fan(1910,299)
 	_deck(2230,600,442,Art.GOLD)
-	_deck(2850,600,440)
-	_door(3150,600)
+	_deck(2850,600,440 + more)
+	_door(3150 + more,600)
 	_make_echo()
 	board = _sign("SEAT 01",1270,360)
 	_sign("NEXT COACH",2480,449)
@@ -291,9 +294,9 @@ func _loose_sleepers() -> void:
 	_sign("PF 4",1305,350)
 	for i in range(3):
 		_sleeper(1610+i*320,360+i*80)
-	_deck(2570,600,790,Art.GOLD)
+	_deck(2570,600,790 + more,Art.GOLD)
 	_fan(2920,561)
-	_door(3200,600)
+	_door(3200 + more,600)
 
 func _trolley(start: int, end: int, y: int, reversed: bool) -> void:
 	for x in range(start,end+250,48):
@@ -314,15 +317,15 @@ func _shunting_yard() -> void:
 	_deck(1290,470,280,Art.GOLD)
 	_sign("CAR 02",1430,300,242)
 	_trolley(1630,2420,400,true)
-	_deck(2720,330,800,Art.GOLD)
+	_deck(2720,330,800 + more,Art.GOLD)
 	_fan(3090,291)
-	_door(3370,330)
+	_door(3370 + more,330)
 
 func _signal_sweep() -> void:
 	_deck(0,600,1110)
 	_deck(1270,600,870,Art.GOLD)
 	_deck(2300,600,900)
-	_deck(3360,600,750,Art.GOLD)
+	_deck(3360,600,750 + more,Art.GOLD)
 	for x in [920,1990,3070]:
 		var post := Traps.Scanner.new(Vector2(x,600),1 if x == 920 else 2)
 		scanners.append(post)
@@ -330,7 +333,7 @@ func _signal_sweep() -> void:
 	_sign("SIGNAL 01",600,255,208)
 	_sign("SIGNAL 02",1650,255,208)
 	_fan(3640,561)
-	_door(3970,600)
+	_door(3970 + more,600)
 
 func _last_local() -> void:
 	# Keep the train in front of station pillars but behind the platform edges.
@@ -410,10 +413,10 @@ func _physics_process(delta: float) -> void:
 			if grounded and x >= 1290 and x < 1570 and not upper_reached:
 				upper_reached = true
 				player.spawn = Vector2(1390,470)
-			if grounded and x >= 2720:
+			if grounded and x >= 2720 and player.spawn.x < 2820:
 				player.spawn = Vector2(2820,330)
 		19:
-			if grounded and x >= 2300:
+			if grounded and x >= 2300 and player.spawn.x < 2360:
 				player.spawn = Vector2(2360,600)
 			elif grounded and x >= 1270 and player.spawn.x < 1270:
 				player.spawn = Vector2(1300,600)
@@ -741,6 +744,11 @@ func _miss_switch(index: int) -> void:
 func _miss_timber(index: int) -> void:
 	_miss("timber_%d" % index, sleepers[index].position + Vector2(88,-22),
 		"Crack! Too slow!", "fall")
+
+## The shadow starts again from a new checkpoint.
+func _guest_saved() -> void:
+	history.clear()
+	shadow_ticks = 0
 
 func _retry() -> void:
 	_begin_retry()

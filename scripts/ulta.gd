@@ -21,6 +21,8 @@ static func prime(level: Node) -> void:
 		_railway(level)
 	else:
 		_street(level, id)
+	for rig in level.guests.rigs:
+		if not rig.key.is_empty(): _remember(level, rig.key)
 	level._retry()
 	level.attempt = 1
 
@@ -32,7 +34,7 @@ static func _remember(level: Node, key: String) -> void:
 	level.retry_clues[key] = marker
 
 static func _railway(level: Node) -> void:
-	var keys := ["lift", "shadow_150", "shadow_1240", "shadow_1300", "shadow_2740"]
+	var keys := ["lift", "shadow_150", "shadow_1240", "shadow_1300", "shadow_2740", "shadow_2960"]
 	for gap in level.crossings: keys.append(gap.key)
 	var groups := {"fan":level.fans, "car":level.trolleys, "scan":level.scanners, "bag":level.bags}
 	for family in groups:

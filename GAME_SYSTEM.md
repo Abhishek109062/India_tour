@@ -150,9 +150,18 @@ Each new chapter adds one movement verb to [player.gd](scripts/player.gd). All r
 | Mela | Flip gravity, by light or by hat | `set_pull()`, `can_flip`, `flip_spent` |
 | Lights, Camera, Panga | Shout CUT in the air to freeze the set | `can_cut`, `cut_spent`; the stage owns `held` |
 
+### Visiting traps
+
+[guests.gd](scripts/guests.gd) lets the hand-built stages of Chapters 1–4 carry stage-kit rigs without rewriting their routes. `_start_street()` adds one `Guests` node per level. It decides where the visitors stand, how much ground is added (`EXTRA`, `LOBBY`) and where the new checkpoints are.
+
+- Every miss goes through the level’s own `_miss()`, with keys that start with `guest_`. Clues, changed forms, Ulta mode and records work as they do for older traps.
+- `_tick_extras()` ticks the visitors, so they stop with the stage’s pause and death.
+- [guest_rigs.gd](scripts/guest_rigs.gd) holds the traps. Its makers take any host with `add_rig()` and `tag()`, which is how the daily run borrows them.
+- Leave 300 px of quiet, flat ground on both sides. In a route test, `route_input.gd` applies each visitor’s `pilot()` on top of the written route.
+
 ### Daily run
 
-[daily.gd](scripts/daily.gd) holds one run in `Daily.run`. Any scene that starts something else must leave it empty; `front.gd` does this for launches, Home and Chapters. Starting a run spends the day's counted attempt, so quitting cannot reroll it. A restart is practice.
+[daily.gd](scripts/daily.gd) holds one run in `Daily.run`. Any scene that starts something else must leave it empty; `front.gd` does this for launches, Home and Chapters. Starting a run spends the day's counted attempt, so quitting cannot reroll it. A restart is practice. Three of the ten chunks (`Daily.VISITS`) come from `_visits()` in [kit.gd](scripts/kit.gd): street, station, wedding and office trouble dropped into the day’s theme.
 
 ### Sound effects
 

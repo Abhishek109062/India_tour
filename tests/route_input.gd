@@ -38,3 +38,10 @@ func _touch(view: Viewport, id: int, pos: Vector2, down: bool) -> void:
 	event.position = pos
 	event.pressed = down
 	view.push_input(event, true)
+
+## Let the visiting traps of guests.gd adjust a hand-written route.
+func visit(level: Node, move: int, jump: bool) -> Array:
+	if not level.guests: return [move, jump]
+	var plan := {"drive":float(move), "jump":jump}
+	for rig in level.guests.rigs: rig.pilot(level.player, plan)
+	return [int(signf(plan.drive)), plan.jump and not plan.get("hold", false)]

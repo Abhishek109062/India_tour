@@ -34,7 +34,10 @@ const Chapters = preload("res://scripts/chapters.gd")
 const Front = preload("res://scripts/front.gd")
 const Cast = preload("res://scripts/cast.gd")
 const Extras = preload("res://scripts/extras.gd")
+const Guests = preload("res://scripts/guests.gd")
 var extras: Extras
+## Visiting traps, only in the hand-built stages of Chapters 1 to 4.
+var guests: Guests
 var browser: Front
 var repair_visual: RepairVisual
 var checkpoint := false
@@ -108,7 +111,8 @@ func _ready() -> void:
 		driver.bait_x = 1800
 		driver.stop_x = 1750
 		driver.start_x = 2200
-		driver.leave_x = level_length + 120
+		# Gone before the stretch that guests.gd adds.
+		driver.leave_x = level_length - Guests.EXTRA[street_number] + 120
 		driver.caught.connect(_driver_retry)
 		add_child(driver)
 
@@ -161,6 +165,9 @@ func _start_street(number: int, bonus_position := Vector2.ZERO) -> void:
 	_build_pause()
 	get_viewport().size_changed.connect(_fit_screen)
 	_fit_screen()
+	if number <= 40:
+		guests = Guests.new(self)
+		add_child(guests)
 	extras = Extras.new(self)
 	add_child(extras)
 
@@ -197,7 +204,7 @@ func _tick_extras(delta: float) -> bool:
 		if not hint.is_empty():
 			_miss("prank", prank.origin, hint)
 			return true
-	return false
+	return guests != null and guests.tick(delta)
 
 var records := ConfigFile.new()
 var save_records := true
@@ -212,6 +219,7 @@ func _begin_retry() -> void:
 	if prank:
 		prank.rematch = retry_clues.has("prank")
 		prank.reset()
+	if guests: guests.reset()
 	attempt += 1
 
 func _record_clear() -> void:
@@ -355,11 +363,7 @@ func _show_story(title: String, line: String) -> void:
 	card.add_child(caption)
 
 func _level_length() -> float:
-	match street_number:
-		1: return STREET_01_LENGTH
-		2: return STREET_02_LENGTH
-		3: return STREET_03_LENGTH
-		_: return STREET_04_LENGTH
+	return [STREET_01_LENGTH, STREET_02_LENGTH, STREET_03_LENGTH, STREET_04_LENGTH][street_number - 1] + Guests.EXTRA[street_number]
 
 func _walk_y() -> float:
 	return ROAD + STREET_01_WALK_OFFSET

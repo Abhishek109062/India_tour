@@ -22,6 +22,22 @@ Every stage is playable using only **Left, Right, and Jump** (plus an optional P
 
 ---
 
+## Lobbies
+
+Added in cycle 3. A lobby stands in front of each annex, with a checkpoint at its far end, so the total lengths and route times above are 900–2,150 px and roughly 3–8 s short. See [visiting traps](GAME_SYSTEM.md#visiting-traps) for how they share this chapter’s retry memory.
+
+| Stage | In the lobby | After a miss |
+| --- | --- | --- |
+| 31 | Paper planes dive at your shadow | They aim ahead of you |
+| 32 | `FORM REJECTED!` runs you back to where you came from, once | No harm, no memory |
+| 33 | A water jar rolls down the corridor | It stops, then charges |
+| 34, 36 | An intern repeats your last moves. Stand on the mark, walk to the gate, and wait for the intern to stand there too | No harm, no memory |
+| 35 | A file bundle falls, pending since 1998 | A second one covers the wait |
+| 37 | Paper planes, then the jar | Each changes by itself |
+| 38 | `FORM REJECTED!`, then falling files | The files change |
+| 39 | The intern, then paper planes | The planes change |
+| 40 | Falling files, then the jar | Each changes by itself |
+
 ## Story and identity
 
 - **Chapter number & global stage IDs:** Chapter 4 · **`31–40`** (`res://scenes/office_31.tscn` through `office_40.tscn`, shared controller `scripts/office.gd` — proposed).

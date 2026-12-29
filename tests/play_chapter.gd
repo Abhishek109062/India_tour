@@ -24,6 +24,7 @@ func _physics_process(_delta: float) -> bool:
 		n.save_records = false
 		n.records = records
 		street += 1
+		if street > 1: print("Time ", street - 1, " ", ticks / 60.0)
 		print("Entering ", street)
 		if n.street_number != street: return _fail("wrong transition")
 		if street == 11:
@@ -126,15 +127,16 @@ func _physics_process(_delta: float) -> bool:
 				move = -1 if x > n.TICKET_X else 0
 				if x <= 4280: targets = [4200]
 			if p.invert_horizontal: move = -1
-	_set_input("move_right", move > 0)
-	_set_input("move_left", move < 0)
 	var jump := false
 	for target in targets:
 		if x >= target and not jumps.has(target) and p.is_on_floor():
 			jumps.append(target)
 			jump = true
 			break
-	_set_input("jump", jump)
+	var plan := route_input.visit(n, move, jump)
+	_set_input("move_right", plan[0] > 0)
+	_set_input("move_left", plan[0] < 0)
+	_set_input("jump", plan[1])
 	return false
 
 func _set_input(action: String, pressed: bool) -> void:

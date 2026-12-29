@@ -67,6 +67,7 @@ The trap screenshots below illustrate earlier builds with the old HUD. Use the c
 | Music | `game_music.gd`, `tools/audio/compose.py` | One original loop per chapter on its own bus, with a toggle at home and on pause. |
 
 | Aaj Ka Chakkar | `daily.gd`, `cups.gd`, `_build_daily()` in `kit.gd` | One course per calendar day: ten handmade chunks, three cups of chai as lives, one refill for standing still. The first run counts; later ones are practice. Scores, best and streak live in `user://chakkar.cfg`. Stage records are never touched. |
+| Visiting traps | `guests.gd`, `guest_rigs.gd` | One or two extra traps in 38 of the first 40 stages, on new ground or in quiet corners. The daily run borrows them for three of its ten chunks. |
 
 Generated art comes from `tools/art/*.py`, so it can be rebuilt or extended.
 
@@ -100,6 +101,8 @@ Generated art comes from `tools/art/*.py`, so it can be rebuilt or extended.
 | Art and audio | `assets/environments/street/`, `assets/references/generated-street-spritesheet.png`, `assets/sounds/` |
 
 ## Verification and build
+
+**Visiting traps in Chapters 1–4 (29 December 2026).** On Windows with Godot 4.8, bots cleared Stages 1–40 headless: fresh, changed, and with simulated touches. `check_guests.gd` confirms that every visitor starts unmarked, can catch a careless runner, shows one clue, changes alone, and stops on pause, and that every new checkpoint survives a seven-second wait. All other suites passed, and all 80 daily courses for days 20816–20855 clear. Each trap was rendered on desktop at 1386 × 640. No Android build, physical-phone check or human playtest. Most of these stages are longer, so FAST times were measured again, and a best time saved before this change may be out of reach.
 
 **Lights, Camera, Panga (29 December 2026).** On Windows with Godot 4.8, bots cleared Stages 71–80 headless: fresh, changed, collecting every ticket, and with simulated touches. All 80 daily courses for the next 40 days clear with the film set in the rotation. Every other suite passed again. The map, intro, wardrobe and samples of the new traps were rendered on desktop at 1386 × 640. The new music loop was not listened to. No Android build or physical-phone check.
 
@@ -143,6 +146,7 @@ GODOT="$HOME/Downloads/Godot.app/Contents/MacOS/Godot"
 "$GODOT" --headless --fixed-fps 60 --script tests/check_office.gd
 "$GODOT" --headless --fixed-fps 60 --script tests/play_office.gd
 "$GODOT" --headless --fixed-fps 60 --script tests/play_office.gd -- --rematch
+"$GODOT" --headless --fixed-fps 60 --script tests/check_guests.gd
 "$GODOT" --headless --fixed-fps 60 --script tests/check_extras.gd
 "$GODOT" --headless --fixed-fps 60 --script tests/check_kit.gd
 "$GODOT" --headless --fixed-fps 60 --script tests/play_kit.gd

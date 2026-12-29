@@ -42,6 +42,8 @@ var direction := 1
 var in_court := false
 var court_done := false
 var court_start: int
+## The lobby in front of the first piece starts here. See guests.gd.
+var court_door: int
 var court_exit: int
 var centres := {}
 
@@ -572,15 +574,16 @@ func _build_extras() -> void:
 func _build_court() -> void:
 	var plan: Array = ANNEXES[street_number - 31]
 	var pitch: int = plan[0]
-	court_start = aisle + 400
+	court_door = aisle + 400
+	court_start = court_door + Guests.LOBBY[street_number]
 	court_exit = court_start + 300 + pitch * plan[2].size() + 160
 	var last_arch := gate_text.text
 	if street_number != 31:
 		gate_text.text = plan[1]
-	_office_prop("backdrop", court_start, 0, court_exit - court_start + 400, street_number, "court_sky").z_index = 0
-	_decor(Decor.Part.HALL, court_start, 0, street_number - 31, court_exit - court_start + 400)
-	_deck(court_start, court_start + 300, 584)
-	_sign(self, plan[1], court_start + 150, 318)
+	_office_prop("backdrop", court_door, 0, court_exit - court_door + 400, street_number, "court_sky").z_index = 0
+	_decor(Decor.Part.HALL, court_door, 0, street_number - 31, court_exit - court_door + 400)
+	_deck(court_door, court_start + 300, 584)
+	_sign(self, plan[1], court_door + 150, 318)
 	_decor(Decor.Part.CLERK, court_start + 74, 584, 0)
 	var edge := court_start + 300
 	for key in plan[2]:
@@ -916,6 +919,7 @@ func _reset_room() -> void:
 				_enable("balcony", true)
 				objects.real_form.show()
 				objects.desk_stamp.show()
+	if guests: guests.reset()
 	if in_court:
 		_reset_court()
 
@@ -925,7 +929,7 @@ func _enter_court() -> void:
 	player.level_width = court_exit + (460 if street_number == 32 else 240)
 	player.exit_x = player.level_width + 1000
 	world_width = player.level_width
-	_save(court_start + 160, 584)
+	_save(court_door + 160, 584)
 	player.position = player.spawn
 	player.velocity = Vector2.ZERO
 	player.sprite.flip_h = false
@@ -1043,7 +1047,7 @@ func _follow_camera(target: float) -> void:
 		super._follow_camera(target)
 		return
 	var half := get_viewport_rect().size.x / (2.0 * camera.zoom.x)
-	super._follow_camera(maxf(target, court_start + half))
+	super._follow_camera(maxf(target, court_door + half))
 
 func _physics_process(delta: float) -> void:
 	if pause_open:
@@ -1806,7 +1810,7 @@ func _s40(p: Vector2, dt: float) -> void:
 	_try_drop_brick(p, 1040.0, 1340.0, brick_nodes, bridge_segs, false)
 
 func _tick_court(p: Vector2, dt: float) -> void:
-	player.position.x = maxf(p.x, court_start + 38)
+	player.position.x = maxf(p.x, court_door + 38)
 	var grounded := bool(player.is_on_floor())
 	if street_number == 40 and not recovered and (p.x >= court_exit - 110 or flags.has("celebrate")):
 		_runaway_stamp(p, dt)

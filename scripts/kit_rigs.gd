@@ -271,6 +271,8 @@ class Burst extends Rig:
 ## A hazard on a clock, with a count-in that always tells the truth.
 class Cycle extends Rig:
 	var style := "whistle"
+	## Sound of the hazard coming on. Empty picks one from the style.
+	var noise := ""
 	var period := 2.7
 	var hold := .8
 	var offset := 0.0
@@ -290,7 +292,7 @@ class Cycle extends Rig:
 	func on() -> bool: return t() < hold + (.3 if alt else 0.0)
 	func tick(p: CharacterBody2D, dt: float) -> void:
 		var was := fposmod(t() - dt, period)
-		if was > t(): FX.nearby(p, global_position.x, {"whistle":"cooker","wire":"zap","flame":"swing"}.get(style, "spray"), -5)
+		if was > t(): FX.nearby(p, global_position.x, noise if not noise.is_empty() else {"whistle":"cooker","wire":"zap","flame":"swing"}.get(style, "spray"), -5)
 		if style == "frog":
 			# On the ground it fills the lane; at the top of its hop you can run under.
 			art.frog.texture = load(hop_art[0 if on() else 1])
@@ -398,6 +400,8 @@ class Drop extends Rig:
 	var file := "res://assets/environments/patang/pot.png"
 	var lead := 210.0
 	var sound := "crack"
+	## Where it waits before it falls, in the room.
+	var top := 60.0
 	var drops: Array[Dictionary] = []
 	const DELAY := .3
 	const FALL := .4
@@ -410,7 +414,7 @@ class Drop extends Rig:
 	func reset() -> void:
 		for d in drops:
 			d.done = false
-			d.art.position = Vector2(d.x, 60 - position.y)
+			d.art.position = Vector2(d.x, top - position.y)
 			d.art.rotation = 0
 			d.art.visible = false
 		drops[0].art.visible = true
@@ -426,7 +430,7 @@ class Drop extends Rig:
 			if d.done: continue
 			d.art.visible = age > d.at - .3
 			var t := clampf((age - d.at) / FALL, 0, 1)
-			d.art.position = Vector2(d.x + sin(age * 50) * 3 * int(t <= 0), lerpf(60 - position.y, -24, t * t))
+			d.art.position = Vector2(d.x + sin(age * 50) * 3 * int(t <= 0), lerpf(top - position.y, -24, t * t))
 			d.art.rotation = t * 1.4
 			if t > .35 and hits(p, Rect2(position + d.art.position - Vector2(27, 27), Vector2(54, 54))): stage.blame(self)
 			if t >= 1:
@@ -1119,6 +1123,7 @@ class Clapper extends Cycle:
 class Double extends Rig:
 	const LAG := 108
 	var gate_x := 0.0
+	var gate_art := "res://assets/environments/filmy/gate.png"
 	var film: Array[Dictionary] = []
 	var body: StaticBody2D
 	var lift := 0.0
@@ -1127,7 +1132,7 @@ class Double extends Rig:
 		z_index = 1
 		body = stage.solid(gate_x - 24, position.y - 300, 48, 300)
 		art.gate = Sprite2D.new()
-		art.gate.texture = load("res://assets/environments/filmy/gate.png")
+		art.gate.texture = load(gate_art)
 		art.gate.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		art.gate.scale = Vector2(.42, 1.62)
 		art.gate.position = Vector2(24, 150)
@@ -1189,6 +1194,7 @@ class Retake extends Rig:
 	## The stretch before this spot. Leave 460 px whose far end is open ground.
 	var film: Array[Vector2] = []
 	var whole := 0
+	var line := "CUT! RETAKE!"
 	var done := false
 	var back := false
 	func reset() -> void:
@@ -1215,7 +1221,7 @@ class Retake extends Rig:
 			whole = film.size()
 			stage.rewinding = true
 			FX.play(self, "rewind", -3)
-			stage._notify_player("CUT! RETAKE!")
+			stage._notify_player(line)
 
 ## A dance floor on the beat. Tiles glow first, then they mean it.
 class Disco extends Rig:
