@@ -29,6 +29,12 @@ const BOOK := [
 	"intro":[["DADAJI", "Someone cut my lucky kite! It flew over the rooftops.","flutter"],
 		["YOU", "I’ll take this one and follow it!","kite_open"],
 		["DADAJI", "Back before sunset, beta. Mind the papads.","papad"]]},
+	{"title":"Baarish", "short":"MONSOON", "first":51,
+	"scene":"res://scenes/baarish_%02d.tscn", "night":false, "floor_sound":"walk", "theme":"baarish", "music":"baarish",
+	"controls":"Swipe up to jump   •   In water, swipe up to swim",
+	"intro":[["NANI", "Papa forgot his tiffin! His office is just across town.","tap"],
+		["YOU", "Ten minutes, Nani. It’s hardly raining.","drip"],
+		["NANI", "Beta… that’s not the street. That’s the river.","thunder"]]},
 ]
 const CHAPTER_SIZE := 10
 ## Set by the chapter map. Stage scenes read it when they start.
@@ -41,6 +47,7 @@ const PAR := {
 	21: 25.0, 22: 28.0, 23: 30.0, 24: 37.0, 25: 31.0, 26: 35.0, 27: 41.0, 28: 39.0, 29: 47.0, 30: 63.0,
 	31: 24.0, 32: 19.0, 33: 24.0, 34: 30.0, 35: 30.0, 36: 43.0, 37: 36.0, 38: 35.0, 39: 56.0, 40: 74.0,
 	41: 22.0, 42: 24.0, 43: 28.0, 44: 29.0, 45: 30.0, 46: 37.0, 47: 39.0, 48: 40.0, 49: 37.0, 50: 47.0,
+	51: 23.0, 52: 24.0, 53: 32.0, 54: 31.0, 55: 41.0, 56: 40.0, 57: 44.0, 58: 48.0, 59: 48.0, 60: 59.0,
 }
 const STORY_LINES := {
 	1: ["HOME LANE", "Didi left her train ticket! Reach Central Station."],
@@ -93,6 +100,16 @@ const STORY_LINES := {
 	48: ["MANJHA", "Glass string everywhere. Watch your kite."],
 	49: ["PECH LADAO", "The rival gang owns this sky."],
 	50: ["KATI PATANG", "There it is! Catch it before sunset!"],
+	51: ["HALKI BAARISH", "Light rain, they said. Bright water is safe."],
+	52: ["KHULA MANHOLE", "Someone borrowed the manhole covers."],
+	53: ["SHORT CIRCUIT", "Count the lamps before you swim."],
+	54: ["HIGH TIDE", "Can’t climb it? Wait for the sea."],
+	55: ["MOTI", "This dog can smell aloo paratha."],
+	56: ["FLASH FLOOD", "Don’t look back. Really."],
+	57: ["BIJLI", "Lightning never strikes twice. Usually."],
+	58: ["ULTA CHHATA", "When the rain leans, don’t jump."],
+	59: ["TRAFFIC JAM", "The taxi says it can swim."],
+	60: ["PAPA KA TIFFIN", "The office is right there. Lunch is still warm!"],
 }
 
 

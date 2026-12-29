@@ -33,8 +33,8 @@ Each cycle runs research → plan → build → test → evaluate. Tick a box on
 - [x] Ten rooftop stages, with a sky that burns down to sunset
 
 ### Phase 3 · Chapter 6 · Baarish (51–60)
-- [ ] New verb: swim. The flood rises and falls
-- [ ] Ten monsoon stages
+- [x] New verb: swim. The flood rises and falls
+- [x] Ten monsoon stages with rain that warns of each gust
 
 ### Phase 4 · Chapter 7 · Mela (61–70)
 - [ ] New verb: gravity flips

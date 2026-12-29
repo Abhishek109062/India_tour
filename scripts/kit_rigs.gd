@@ -265,11 +265,22 @@ class Cycle extends Rig:
 	func build() -> void:
 		mark = position + Vector2(-span * .5 - 80, 0)
 		if style == "whistle": art.pot = sprite("res://assets/environments/patang/cooker.png", 1.15); art.pot.position.y = -52
+		if style == "frog": build_frog()
+	func build_frog() -> void:
+		art.frog = sprite("res://assets/environments/baarish/frog_sit.png")
+	func hop() -> float: return 0.0 if on() else sin(clampf((t() - _quiet()) / (period - _quiet()), 0, 1) * PI) * 215
+	func _quiet() -> float: return hold + (.3 if alt else 0.0)
 	func t() -> float: return fposmod(stage.clock + offset + (period * .45 if alt else 0.0), period)
 	func on() -> bool: return t() < hold + (.3 if alt else 0.0)
 	func tick(p: CharacterBody2D, dt: float) -> void:
 		var was := fposmod(t() - dt, period)
 		if was > t(): FX.nearby(p, global_position.x, {"whistle":"cooker","wire":"zap","flame":"swing"}.get(style, "spray"), -5)
+		if style == "frog":
+			# On the ground it fills the lane; at the top of its hop you can run under.
+			art.frog.texture = load("res://assets/environments/baarish/frog_%s.png" % ("sit" if on() else "jump"))
+			art.frog.position.y = -31 - hop()
+			if hits(p, Rect2(position + Vector2(-34, -56 - hop()), Vector2(68, 52))): stage.blame(self)
+			return
 		queue_redraw()
 		if on() and hits(p, Rect2(position + Vector2(-span * .5, -tall), Vector2(span, tall))): stage.blame(self)
 	func pilot(p: CharacterBody2D, plan: Dictionary) -> void:
@@ -527,15 +538,24 @@ class Updraft extends Rig:
 			draw_rect(Rect2(x - 6, y - 12, 18, 12), Color(INK, .9 if strong else .3))
 			draw_rect(Rect2(x - 3, y - 9, 12, 6), Color(leaf, 1.0 if strong else .45))
 
-## The monkey takes the kite and keeps it just out of reach. Costs no attempt.
+## Takes something you need and keeps it just out of reach. Costs no attempt.
 class Thief extends Rig:
+	var sheet := "res://assets/environments/patang/monkey"
+	var prize := "res://assets/environments/patang/kite_red.png"
+	var prize_at := Vector2(-6, -112)
+	var prize_scale := .5
+	var size := 48.0
+	var sound := "monkey"
+	var lines := ["MERI PATANG!", "KITE BACK!"]
+	## Called with true when the runner has it back, false when it is taken.
+	var hand_over: Callable
 	var stops: Array[Vector2] = []
 	var at := 0
 	var holding := false
 	var done := false
 	func build() -> void:
-		art.body = sprite("res://assets/environments/patang/monkey_sit.png")
-		art.kite = sprite("res://assets/environments/patang/kite_red.png", .5)
+		art.body = sprite(sheet + "_sit.png")
+		art.prize = sprite(prize, prize_scale)
 		stops.push_front(position)
 	func reset() -> void:
 		if done or stage.player.spawn.x > stops[-1].x:
@@ -556,30 +576,30 @@ class Thief extends Rig:
 			var u := 1 - absf(home.x - position.x) / maxf(1, whole)
 			position.y = lerpf(stops[at - 1].y, home.y, u) - absf(sin(u * PI * maxf(1, roundf(whole / 200)))) * 60
 			art.body.flip_h = position.x < before.x
-		art.body.texture = load("res://assets/environments/patang/monkey_%s.png" % ("sit" if not moving else ("run" if int(stage.clock * 12) % 2 else "run2")))
-		art.body.position = Vector2(0, -48 + (absf(sin(stage.clock * 9)) * -5 if holding and not moving else 0.0))
-		art.kite.visible = holding
-		art.kite.position = Vector2(-6, -112)
+		art.body.texture = load(sheet + "_%s.png" % ("sit" if not moving else ("run" if int(stage.clock * 12) % 2 else "run2")))
+		art.body.position = Vector2(0, -size + (absf(sin(stage.clock * 9)) * -5 if holding and not moving else 0.0))
+		art.prize.visible = holding
+		art.prize.position = prize_at
 		if moving: return
 		if p.gliding or p.dying: return
 		var near := absf(p.position.x - position.x)
 		if not holding:
 			if near < 120 and absf(p.position.y - position.y) < 130:
 				holding = true
-				p.can_glide = false
+				hand_over.call(false)
 				at = 1
-				stage._notify_player("MERI PATANG!")
-				FX.play(self, "monkey", -3)
+				stage._notify_player(lines[0])
+				FX.play(self, sound, -3)
 		elif at < stops.size() - 1:
 			if near < 130:
 				at += 1
-				FX.play(self, "monkey", -4, 1.1)
+				FX.play(self, sound, -4, 1.1)
 		elif near < 46 and absf(p.position.y - position.y) < 90:
 			done = true
-			p.can_glide = true
+			hand_over.call(true)
 			FX.play(self, "checkpoint", -4)
 			FX.burst_dust(stage, position - Vector2(0, 80), GOLD, 12)
-			stage._notify_player("KITE BACK!")
+			stage._notify_player(lines[1])
 			var away := create_tween()
 			away.tween_property(self, "position", position + Vector2(260, -460), .8)
 			away.tween_callback(hide)
@@ -688,7 +708,7 @@ class Ferry extends Rig:
 	func fall_distance(x: float) -> float:
 		return absf(x - (position.x + far_x) * .5) if x > position.x - 50 and x < far_x + 40 else INF
 	func aboard(p: CharacterBody2D) -> bool:
-		return p.is_on_floor() and absf(p.position.x - body.position.x) < width * .5 + 16 and absf(p.position.y - body.position.y) < 6
+		return p.is_on_floor() and absf(p.position.x - body.position.x) < width * .5 + 20 and absf(p.position.y - body.position.y) < 20
 	func pilot(p: CharacterBody2D, plan: Dictionary) -> void:
 		if aboard(p):
 			var up := p.position.y - far_y
@@ -758,3 +778,126 @@ class ShyGate extends Rig:
 			stage._notify_player(["TOO SLOW!", "ALMOST!", "OKAY, FINE."][mini(hop - 1, 2)])
 		stage.gate.position.x = move_toward(stage.gate.position.x, stage.goal.x, 760 * dt)
 		stage.gate.position.y = stage.goal.y - 40 * sin(clampf(absf(stage.goal.x - stage.gate.position.x) / 200, 0, 1) * PI)
+
+## Water you can swim in: bright, level with the kerb, safe to fall into.
+class Pool extends Rig:
+	var width := 500.0
+	var far_y := 0.0
+	func build() -> void:
+		z_index = 6
+	func tick(p: CharacterBody2D, _dt: float) -> void:
+		queue_redraw()
+		if p.position.x > position.x - 4 and p.position.x < position.x + width + 4: p.water_y = position.y
+	func pilot(p: CharacterBody2D, plan: Dictionary) -> void:
+		var left := position.x + width - p.position.x
+		if left > 0 and left < 62 and p.afloat() and not p.is_on_floor(): plan.jump = true
+	func _draw() -> void: water(self, 0, width, 0, 700 - position.y + 140, stage.clock)
+	static func water(on: Node2D, x: float, w: float, y: float, deep: float, t: float, tint := Color("#2f93a8")) -> void:
+		on.draw_rect(Rect2(x, y + 6, w, deep), Color(tint, .5))
+		on.draw_rect(Rect2(x, y + 60, w, deep - 54), Color(tint.darkened(.45), .4))
+		for i in int(w / 16):
+			var at := x + i * 16
+			var up := roundf(3 * sin(t * 3.4 + at * .045))
+			on.draw_rect(Rect2(at, y + up, 16, 9), tint.lightened(.18))
+			on.draw_rect(Rect2(at, y + up - 3, 16, 4), Color("#e6fbff"))
+			if i % 5 == 2: on.draw_rect(Rect2(at + 8 * sin(t + i), y + 26 + i % 3 * 17, 22, 3), Color("#d6f6ff70"))
+
+## An open manhole under the water. After a miss it drifts to meet you.
+class Whirl extends Rig:
+	var x := 0.0
+	func build() -> void:
+		z_index = 7
+		mark = position + Vector2(-130, -14)
+	func reset() -> void: x = 0
+	func tick(p: CharacterBody2D, dt: float) -> void:
+		var dx := p.position.x - position.x - x
+		if alt and absf(dx) < 300 and age < 0:
+			age = 0
+			FX.play(self, "drip", -4, .7)
+		if age >= 0:
+			age += dt
+			x = move_toward(x, -105, 150 * dt)
+		if absf(dx) < 130 and p.afloat(): p.position.x -= signf(dx) * 38 * dt
+		queue_redraw()
+		if absf(dx) < 30 and p.position.y > position.y + 12 and p.position.y < position.y + 190: stage.blame(self, "fall")
+	func pilot(p: CharacterBody2D, plan: Dictionary) -> void:
+		var dx := p.position.x - position.x - x
+		if alt and dx > -210 and dx < -70 and x > -104: plan.drive = 0
+		elif dx > -78 and dx < -40 and not p.is_on_floor() and p.velocity.y > -170: plan.jump = true
+	func _draw() -> void:
+		for i in 7:
+			var w := 88 - i * 11 + 5 * sin(stage.clock * 8 + i)
+			var sway := sin(stage.clock * 9 + i * .9) * 7
+			draw_rect(Rect2(x - w * .5 + sway, i * 15, w, 9), INK if i % 2 else Color("#dffaff"))
+			draw_rect(Rect2(x - w * .3 + sway, i * 15 + 2, w * .6, 5), Color("#1d5f74"))
+
+## A loose wire dipping into the water. The lamps count in each surge.
+class Shock extends Cycle:
+	func build() -> void:
+		style = "wire"
+		z_index = 7
+		super()
+		mark = position + Vector2(-span * .5 - 70, -14)
+	func tick(p: CharacterBody2D, dt: float) -> void:
+		var was := fposmod(t() - dt, period)
+		if was > t(): FX.nearby(p, global_position.x, "zap", -6)
+		queue_redraw()
+		if on() and hits(p, Rect2(position + Vector2(-span * .5, -6), Vector2(span, 170))): stage.blame(self, "fan")
+	func pilot(p: CharacterBody2D, plan: Dictionary) -> void:
+		var x := p.position.x - position.x + span * .5
+		if x < -90 or x > -18: return
+		if on() or period - t() < (span + 120) / 225.0 + .1: plan.drive = 0
+
+## A street that fills and drains. The wall ahead is only low at high tide.
+class Tide extends Rig:
+	var width := 420.0
+	var rise := 200.0
+	var period := 5.2
+	func build() -> void:
+		lifts = true
+		z_index = 6
+		mark = position + Vector2(60, 0)
+	## How far the water stands above the street.
+	func depth() -> float: return maxf(-30, rise * .5 - 45 - (rise * .5 + 15) * cos(stage.clock * TAU / period + (PI * .8 if alt else 0.0)))
+	func tick(p: CharacterBody2D, _dt: float) -> void:
+		queue_redraw()
+		if depth() > 0 and p.position.x > position.x and p.position.x < position.x + width: p.water_y = position.y - depth()
+	func pilot(p: CharacterBody2D, plan: Dictionary) -> void:
+		var left := position.x + width - p.position.x
+		if left > 0 and left < 56 and p.afloat() and p.position.y - (position.y - rise) < 96: plan.jump = true
+	func _draw() -> void:
+		if depth() > -4: Pool.water(self, 0, width, -depth(), depth() + 4, stage.clock)
+		for i in int(rise / 40):
+			draw_rect(Rect2(width - 12, -i * 40 - 26, 12, 4), CREAM)
+			draw_rect(Rect2(width - 8, -i * 40 - 12, 8, 3), Color("#ffffff80"))
+
+## Wind across a gap. The rain leans over before it blows.
+class Gust extends Rig:
+	var gap: Gap
+	var period := 2.9
+	var hold := 1.15
+	func t(ahead := 0.0) -> float: return fposmod(stage.clock + ahead + position.x * .001, period)
+	func on(ahead := 0.0) -> bool: return t(ahead) < hold + (.35 if gap.alt else 0.0)
+	func tick(p: CharacterBody2D, dt: float) -> void:
+		if absf(p.position.x - position.x) > 640: return
+		stage.lean = move_toward(stage.lean, 1.0 if on(.3) else .12, dt * 5)
+		if on() and not on(-dt): FX.nearby(p, global_position.x, "gust", -5)
+		if on() and not p.is_on_floor() and p.position.x > gap.position.x - 44 and p.position.x < gap.position.x + gap.width + 10: p.position.x -= 165 * dt
+	func pilot(p: CharacterBody2D, plan: Dictionary) -> void:
+		var x := p.position.x - gap.position.x + (60 if gap.alt else 34)
+		if not p.is_on_floor() or x < -26 or x > 40 or absf(p.position.y - gap.position.y) > 5: return
+		if on() or on(.45) or on(.85):
+			plan.drive = 0
+			plan.jump = false
+			plan.hold = true
+
+## Moss and engine oil. Shoes do not argue with it.
+class Slick extends Rig:
+	var width := 320.0
+	func tick(p: CharacterBody2D, _dt: float) -> void:
+		if p.is_on_floor() and absf(p.position.y - position.y) < 6 and p.position.x > position.x and p.position.x < position.x + width: p.traction = .4
+	func _draw() -> void:
+		draw_rect(Rect2(0, 0, width, 7), Color("#5a8f4a"))
+		for i in int(width / 24):
+			draw_rect(Rect2(i * 24 + 3, -2, 15, 4), Color("#8bc46a"))
+			draw_rect(Rect2(i * 24 + 8, 5, 6, 5 + i % 3 * 3), Color("#4a7a3d"))

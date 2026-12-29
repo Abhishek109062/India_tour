@@ -21,6 +21,8 @@ var toy: Sprite2D
 const THEMES := {
 	"patang": {"ground":"wall_a", "toy":"kite_gold", "elder":"babuji",
 		"props":[["tank_tower",150,1.5],["antenna",330,1.3],["dish",1130,1.35],["saree_pink",690,1.0]]},
+	"baarish": {"ground":"wall_a", "toy":"tiffin", "elder":"nani",
+		"props":[["stall",170,1.5],["lamp",350,1.3],["sign",1100,1.3],["taxi",690,1.1]]},
 }
 var juttis: Node2D
 var stamp_prop: Node2D

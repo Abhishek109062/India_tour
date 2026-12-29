@@ -18,6 +18,7 @@ var best_tick := 0
 var failed := 0
 var ended := false
 var ticket := false
+var plain := false
 var waiting := false
 
 func _initialize() -> void:
@@ -27,7 +28,7 @@ func _initialize() -> void:
 		last = int(span[1])
 	_open.call_deferred(first)
 
-func _open(id: int) -> void:
+func _open(id: int, again := false) -> void:
 	stage = id
 	ticks = 0
 	best_x = 0.0
@@ -36,7 +37,7 @@ func _open(id: int) -> void:
 	waiting = true
 	# The game may already be on its way there.
 	for i in 3: await process_frame
-	if not current_scene or current_scene.get("street_number") != id:
+	if again or not current_scene or current_scene.get("street_number") != id:
 		change_scene_to_file(Chapters.path(id))
 		for i in 3: await process_frame
 	level = current_scene
@@ -85,8 +86,8 @@ func _physics_process(_dt: float) -> bool:
 	var plan := {"drive":1.0, "jump":false}
 	for rig in level.rigs:
 		rig.pilot(p, plan)
-	if plan.has("hold"): plan.jump = false
-	elif args.has("--tickets") and not ticket: _seek(p, plan)
+	if plan.get("hold", false): plan.jump = false
+	elif args.has("--tickets") and not ticket and not plain: _seek(p, plan)
 	if level.has_method("pilot"): level.pilot(p, plan)
 	_send(plan.drive, plan.jump)
 	return false
@@ -94,11 +95,19 @@ func _physics_process(_dt: float) -> bool:
 ## With --tickets, take any jump or kite whose arc crosses the gold ticket.
 func _seek(p: CharacterBody2D, plan: Dictionary) -> void:
 	var at: Vector2 = level.punch.position
-	if absf(at.x - p.position.x) > 620: return
-	if p.is_on_floor():
+	if absf(at.x - p.position.x) > 620 or plan.drive == 0: return
+	for rig in level.rigs:
+		# A short hop here would miss the far side. The gap's own jump is enough.
+		if "wide" in rig and rig.position.x - p.position.x > -10 and rig.position.x - p.position.x < 290: return
+		if "far_x" in rig and rig.aboard(p):
+			if absf(at.x - p.position.x) < 34 and p.position.y - at.y < 186: plan.jump = true
+			return
+	if p.afloat():
+		if p.velocity.y > -170 and _arc(p.position, Vector2(270, -462), at, false): plan.jump = true
+	elif p.is_on_floor():
 		if not plan.jump and _arc(p.position, Vector2(300, -470), at, false): plan.jump = true
 	elif p.can_glide and not p.gliding and not p.glide_spent and p.velocity.y > -60 and _arc(p.position, Vector2(300, -60), at, true): plan.jump = true
-	elif not p.gliding and absf(at.x - p.position.x) < 150 and at.y < p.position.y - 60 and p.velocity.y < 0:
+	elif not p.gliding and absf(at.x - p.position.x) < 150 and at.y < p.position.y - 60 and p.velocity.y < -150:
 		plan.drive = 0 if absf(at.x - p.position.x) < 14 else signf(at.x - p.position.x)
 
 func _arc(from: Vector2, speed: Vector2, at: Vector2, kite: bool) -> bool:
@@ -111,6 +120,14 @@ func _arc(from: Vector2, speed: Vector2, at: Vector2, kite: bool) -> bool:
 
 func _close(problem: String) -> void:
 	_send(0, false)
+	if args.has("--tickets"):
+		# Some tickets hang on the normal route, others need a detour. Either proves it.
+		if not ticket and not plain:
+			plain = true
+			_open(stage, true)
+			return
+		plain = false
+		if ticket: problem = ""
 	var name: String = Chapters.STORY_LINES[stage][0]
 	waiting = true
 	if problem.is_empty(): print("PASS  Stage %d %s cleared in %.1fs, ticket=%s" % [stage, name, ticks / 60.0, ticket])

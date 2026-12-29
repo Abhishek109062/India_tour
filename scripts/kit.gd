@@ -78,6 +78,11 @@ func solid(x: float, y: float, w: float, h: float, one_way := false) -> StaticBo
 	return body
 
 func roof(w: float, y := cy) -> void:
+	# Rigs waiting for this roof settle onto it if its height changed.
+	for rig in rigs:
+		if y != cy and rig.position.x >= cx and rig.position.y == cy:
+			rig.position.y = y
+			rig.mark.y += y - cy
 	cy = y
 	if y < last_roof - 8 and not rigs.is_empty() and not rigs[-1].lifts:
 		add_rig(Rigs.Step.new(), cx, y)
@@ -156,6 +161,9 @@ func _physics_process(delta: float) -> void:
 	_follow_camera(player.position.x + 150)
 	if player.dying or player.entering or _tick_extras(delta): return
 	clock += delta
+	# Zones claim these again each tick while the runner is inside them.
+	player.water_y = INF
+	player.traction = 1.0
 	if saved < saves.size() and player.is_on_floor() and player.position.x >= saves[saved].x and absf(player.position.y - saves[saved].y) < 4:
 		player.spawn = saves[saved]
 		saved += 1

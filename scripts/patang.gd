@@ -311,6 +311,7 @@ func monkey(steps: Array) -> void:
 	var rig := Rigs.Thief.new()
 	var from := Vector2(cx + steps[0][0], cy + steps[0][1])
 	for i in range(1, steps.size()): rig.stops.append(Vector2(cx + steps[i][0], cy + steps[i][1]))
+	rig.hand_over = func(back: bool) -> void: player.can_glide = back
 	add_rig(rig, from.x, from.y)
 
 func _dress() -> void:
